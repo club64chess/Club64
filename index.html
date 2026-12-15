@@ -169,7 +169,7 @@ table.std tr.me td{background:var(--accent-soft)}
 .sq{position:relative;background:var(--sq-light)}
 .sq.d{background:var(--sq-dark)}
 .sq.last::before{content:"";position:absolute;inset:0;background:var(--sq-last)}
-.sq.pre{box-shadow:inset 0 0 0 999px rgba(214,40,40,.45)}.precancel{display:block;margin:8px auto 0;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--bad);font-weight:700;font-size:.85rem;cursor:pointer}
+.sq.pre{box-shadow:inset 0 0 0 999px rgba(214,40,40,.45)}.prebar{display:flex;justify-content:center;gap:8px;margin-top:8px}.prebar .precancel{margin:0}.precancel.undo{color:var(--ink)}.precancel{display:block;margin:8px auto 0;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--bad);font-weight:700;font-size:.85rem;cursor:pointer}
 .sq.sel::before{content:"";position:absolute;inset:0;background:var(--sq-sel)}
 .sq.chk{background:radial-gradient(circle,var(--sq-check) 0%,rgba(225,40,40,.4) 45%,transparent 75%),var(--sq-light)}
 .sq.d.chk{background:radial-gradient(circle,var(--sq-check) 0%,rgba(225,40,40,.4) 45%,transparent 75%),var(--sq-dark)}
@@ -4067,6 +4067,9 @@ function addPremove(ctx, from, to) {
   if (!S.pre || S.pre.key !== ctx.key) S.pre = { key: ctx.key, list: [], ply: -1 };
   if (S.pre.list.length >= 30) return; S.pre.list.push({ from, to }); S.sel = null; drawBoard();
 }
+function undoPremove() { const P = S.pre; if (!P || !P.list.length) return false; P.list.pop(); if (!P.list.length) S.pre = null; S.sel = null; drawBoard(); return true; }
+document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('#boardwrap') && S.pre && S.pre.list.length) { e.preventDefault(); S.pre = null; S.sel = null; drawBoard(); } });
+document.addEventListener('keydown', e => { if (!S.pre || !S.pre.list.length) return; const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return; if (e.key === 'Backspace' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z')) { if (undoPremove()) e.preventDefault(); } else if (e.key === 'Escape') { S.pre = null; S.sel = null; drawBoard(); } });
 function clearPremoves() { if (S.pre && S.pre.list.length) { S.pre = null; drawBoard(); } else S.pre = null; }
 let preTimer = null;
 function maybePremove() {
@@ -4103,7 +4106,7 @@ function boardHTML() {
   }
   let promo = '';
   if (S.promo) { const col = c.turn(); promo = `<div class="promo"><div class="promo-in" role="dialog" aria-label="Promote pawn">${['q', 'r', 'b', 'n'].map(t => `<button data-act="promo" data-t="${t}" aria-label="${{ q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight' }[t]}"><span class="pc ${col}${t}"></span></button>`).join('')}<button data-act="promo-cancel" aria-label="Cancel" style="font-size:1.4rem">×</button></div></div>`; }
-  const preBtn = pl.length ? `<button class="precancel" data-act="pre-clear" aria-label="Clear premoves">✕ Clear ${pl.length} premove${pl.length === 1 ? '' : 's'}</button>` : '';
+  const preBtn = pl.length ? `<div class="prebar"><button class="precancel undo" data-act="pre-undo" aria-label="Undo last premove" title="Undo last premove (Backspace)">↶ Undo</button>${pl.length > 1 ? `<button class="precancel" data-act="pre-clear" aria-label="Clear all premoves" title="Clear all premoves (right-click the board)">✕ Clear all ${pl.length}</button>` : ''}</div>` : '';
   return `<div class="board" id="board">${h}</div>${promo}${preBtn}`;
 }
 function drawBoard() { const bw = $('#boardwrap'); if (bw) { bw.innerHTML = boardHTML(); if (drag && drag.moved) { const pc = bw.querySelector(`[data-sq="${drag.from}"] .pc`); if (pc) { pc.classList.add('drag-src'); drag.src = pc; } } } queuePremoveCheck(); }
@@ -5073,6 +5076,7 @@ const ACTIONS = {
   },
   promo: el => { const p = S.promo; S.promo = null; S.sel = null; const ctx = boardCtx(); if (ctx && p) ctx.onMove(p.from, p.to, el.dataset.t); drawBoard(); },
   'pre-clear': () => { S.pre = null; S.sel = null; drawBoard(); },
+  'pre-undo': () => undoPremove(),
   'promo-cancel': () => { S.promo = null; S.sel = null; drawBoard(); },
   lang: () => { LANG = LANG === 'ar' ? 'en' : 'ar'; lsSet('club64-lang', LANG); applyLang(); mountedKey = null; renderNow(); renderModal(); trTree(document.body); toast(LANG === 'ar' ? 'أهلاً بيك! كده إحنا بنتكلم مصري 😎' : 'Switched to English.'); },
   theme: () => { lsSet('club64-theme', curTheme() === 'dark' ? 'light' : 'dark'); applyTheme(); renderBar(); },
@@ -5145,7 +5149,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const fn = ACTIONS[el.dataset.act] || OFF_ACTIONS[el.dataset.act]; if (!fn) return;
   if (el.tagName === 'INPUT' && el.type === 'checkbox') { fn(el, e); return; }
-  if (el.closest('#boardwrap') && !['promo', 'promo-cancel', 'pre-clear'].includes(el.dataset.act)) return;
+  if (el.closest('#boardwrap') && !['promo', 'promo-cancel', 'pre-clear', 'pre-undo'].includes(el.dataset.act)) return;
   if (el.tagName === 'BUTTON') e.preventDefault();
   fn(el, e);
 });
