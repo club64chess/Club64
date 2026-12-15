@@ -3915,7 +3915,7 @@ function pdfFromJpegs(pages, embed) {
   if (embed) add(`\n%CLUB64:${btoa(unescape(encodeURIComponent(embed)))}\n`);
   return new Blob(parts, { type: 'application/pdf' });
 }
-function schedulePdf({ title, keys, double, nameOf, sub, rounds: given }) {
+function schedulePdf({ title, keys, double, nameOf, sub, rounds: given, results }) {
   const PW = 1240, PH = 1754, M = 90; const pages = []; let cv, c, y;
   const font = (wt, px) => `${wt} ${px}px system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Arial, sans-serif`;
   const fit = (t, max) => { t = String(t); if (c.measureText(t).width <= max) return t; while (t.length > 1 && c.measureText(t + '…').width > max) t = t.slice(0, -1); return t + '…'; };
@@ -3945,6 +3945,7 @@ function schedulePdf({ title, keys, double, nameOf, sub, rounds: given }) {
       
       c.fillStyle = '#17202b'; c.font = font(600, 24); c.textAlign = 'right'; c.fillText(fit(nameOf(a), colW.w - 50), xR - 30, y + 27);
       c.strokeStyle = '#17202b'; c.lineWidth = 1.5; c.strokeRect(xR + 16, y + 10, 58, 32); c.strokeRect(xR + colW.r - 74, y + 10, 58, 32); c.textAlign = 'center'; c.fillStyle = '#8a94a0'; c.font = font(500, 22); c.fillText('–', xR + colW.r / 2, y + 27);
+      { const res = results && results[`${i + 1}|${a}|${b}`]; if (res) { const [rw, rb] = res.r === '1/2-1/2' ? ['½', '½'] : res.r.split('-'); c.fillStyle = '#17202b'; c.font = font(800, 24); c.fillText(rw, xR + 45, y + 27); c.fillText(rb, xR + colW.r - 45, y + 27); if (res.ff) { c.fillStyle = '#9a6300'; c.font = font(700, 14); c.fillText('forfeit', xR + colW.r / 2, y + 46); } } }
       c.textAlign = 'left'; c.fillStyle = '#17202b'; c.font = font(600, 24); c.fillText(fit(nameOf(b), PW - M - xB - 40), xB + 30, y + 27);
       c.fillStyle = '#ffffff'; c.beginPath(); c.arc(xR - 12, y + 27, 6, 0, 7); c.fill(); c.strokeStyle = '#17202b'; c.lineWidth = 1.5; c.stroke(); c.fillStyle = '#17202b'; c.beginPath(); c.arc(xB + 12, y + 27, 6, 0, 7); c.fill();
       y += 52;
@@ -4224,7 +4225,7 @@ function extRoundsHTML(T, gs) {
   const rrBye = rrRound(T, r).filter(([a, b]) => !a || !b).map(([a, b]) => a || b);
   const doneR = i => { const x = gs.filter(g => g.round === i); return x.length && x.every(g => g.status === 'finished'); };
   const left = gs.filter(g => g.round && g.status !== 'finished').length;
-  return `<section class="card stack"><div class="spread"><h2>Round ${r}</h2><span class="pill">${left ? `${left} result${left === 1 ? '' : 's'} to enter` : 'All results in'}</span></div>
+  return `<section class="card stack"><div class="spread"><h2>Round ${r}</h2><div class="row"><span class="pill">${left ? `${left} result${left === 1 ? '' : 's'} to enter` : 'All results in'}</span><button type="button" class="btn sm primary" data-act="t-rr-pdf" title="Download the schedule${gs.some(g => g.status === 'finished') ? ' with results so far' : ''} as a PDF">⬇ PDF</button></div></div>
     <div class="row rpager">${Array.from({ length: total }, (_, i) => `<button class="btn sm ${i + 1 === r ? 'dark' : ''}" data-act="view-round" data-r="${i + 1}" title="${doneR(i + 1) ? 'All results in' : 'Results pending'}">${i + 1}${doneR(i + 1) ? ' ✓' : ''}</button>`).join('')}</div>
     <div class="pairs">${rg.map(g => extRow(g, T)).join('') || '<div class="empty">No games in this round.</div>'}</div>
     ${rrBye.map(k => `<div class="small muted">${esc(pname(k, T))} has a bye this round.</div>`).join('')}
@@ -5308,7 +5309,7 @@ VIEWS.settings = {
     const u = $('#un-form'); if (u) u.addEventListener('submit', async e => { e.preventDefault(); const btn = u.querySelector('button'); btn.disabled = true; const msg = await changeUsername($('#un-new').value); if (!msg) S.unDraft = null; btn.disabled = false; const er = $('#un-err'); if (er) er.textContent = msg || ''; });
   },
 };
-const APP_VERSION = 33;
+const APP_VERSION = 34;
 const ANN_DEFAULT = '🎉 New in Club 64: 📴 Offline Mode and ⏱️ Clock64! Play bots with no internet and use a real chess clock over the board. Open the app to try them.';
 const ANN_TITLE = '♟️ Club 64 Just Got Updated';
 const WHATS_NEW = { v: 19, title: '🎉 Club 64 just got updated!', items: ['⚙️ New Settings page: tap the gear at the top.', '🖼️ Add a profile picture.', '✏️ Change your username.', '♟️ Turn premoves and move sounds on or off.'] };
@@ -5410,7 +5411,7 @@ const ACTIONS = {
   'pl-edit': () => { const P = planLoad(); const keys = keepOrder(P.order, planParse(P.text)); P.sched = scheduleText(rrSchedule(keys, !!P.double), k => k); P.mode = 'custom'; planSave(); const t = $('#pl-sched'); if (t) t.value = P.sched; VIEWS.planner.sync(); },
   'pl-pdf': () => { const P = planLoad(); if (P.mode === 'custom') { const ps = parseSchedule(P.sched); if (ps.errors.length) { toast('Fix the highlighted lines first.'); return; } downloadSchedulePdf({ title: (P.title || '').trim() || 'Round robin', keys: ps.names, nameOf: k => k, rounds: ps.rounds, sub: rrSub(ps.names, false, '', ps.rounds) }); return; } const keys = keepOrder(P.order, planParse(P.text)); downloadSchedulePdf({ title: (P.title || '').trim() || 'Round robin', keys, double: !!P.double, nameOf: k => k, sub: rrSub(keys, !!P.double) }); },
   'cf-pdf': () => { const D = S.draft; if (D.mode === 'custom') { const ps = parseSchedule(D.sched); if (ps.errors.length) { toast('Fix the highlighted lines first.'); return; } downloadSchedulePdf({ title: (D.name || '').trim() || 'Round robin', keys: ps.names, nameOf: x => x, rounds: ps.rounds, sub: rrSub(ps.names, false, D.external ? 'played on chess.com' : fmtTC(D.tc[0], D.tc[1]), ps.rounds) }); return; } const keys = keepOrder(D.order, draftKeys(D)); const nm = k => { if (k === S.uid) return S.me.username; const p = D.players.find(x => x.key === k); return p && p.off ? p.name : pname(k); }; downloadSchedulePdf({ title: (D.name || '').trim() || 'Round robin', keys, double: !!D.double, nameOf: nm, sub: rrSub(keys, !!D.double, fmtTC(D.tc[0], D.tc[1])) }); },
-  't-rr-pdf': () => { const T = S.tour; if (!T) return; const keys = rrOrder(T); const given = T.custom ? customPairs(T) : (T.schedule ? unwrapRounds(T.schedule).map(rd => rd.map(x => Array.isArray(x) ? x : [x.w ?? null, x.b ?? null])) : undefined); downloadSchedulePdf({ title: T.name, keys, double: !!T.double, nameOf: k => pname(k, T), rounds: given, sub: rrSub(keys, !!T.double, T.external ? 'played on chess.com' : fmtTC(T.base, T.inc), given) }); },
+  't-rr-pdf': () => { const T = S.tour; if (!T) return; const keys = rrOrder(T); const results = {}; for (const g of (S.tourGames || [])) if (g.round && g.status === 'finished' && g.result && g.result !== '*') results[`${g.round}|${g.white}|${g.black}`] = { r: g.result, ff: !!g.ff }; const given = T.custom ? customPairs(T) : (T.schedule ? unwrapRounds(T.schedule).map(rd => rd.map(x => Array.isArray(x) ? x : [x.w ?? null, x.b ?? null])) : undefined); downloadSchedulePdf({ title: T.name, keys, double: !!T.double, nameOf: k => pname(k, T), rounds: given, results, sub: rrSub(keys, !!T.double, T.external ? 'played on chess.com' : fmtTC(T.base, T.inc), given).replace('Custom schedule', T.custom ? 'Custom schedule' : T.double ? 'Double round robin' : 'Single round robin') }); },
   'cf-ext': el => { S.draft.external = el.checked; if (el.checked) S.draft.playing = false; const pl = $('#cf-playing'); if (pl) pl.checked = S.draft.playing; VIEWS.create.refresh(); },
   'pub-login': () => { S.pubLogin = true; render(); },
   'cf-mode': el => { const D = S.draft; D.mode = el.dataset.m; if (D.mode === 'custom') { D.playing = false; const pl = $('#cf-playing'); if (pl) pl.checked = false; if (D.sched) syncCustomPlayers(D); } VIEWS.create.refresh(); },
