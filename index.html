@@ -125,6 +125,16 @@ table.std th{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;colo
 table.std td{padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
 table.std td.num,table.std th.num{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 table.std tr.me td{background:var(--accent-soft)}
+table.lb th.rc,table.lb td.rc{text-align:center;padding:4px 3px}table.lb th.cur{color:var(--accent)}
+table.lb td.pcol,table.lb th.pcol{position:sticky;left:0;background:var(--surface);z-index:1;max-width:150px;overflow:hidden;text-overflow:ellipsis}table.lb tr.me td.pcol{background:var(--accent-soft)}
+table.lb td.tot{font-size:1.05rem}table.lb tr.lead td{font-weight:600}
+.rpt{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:34px;height:34px;border-radius:7px;font:800 .9rem/1 var(--f-mono);background:var(--surface-2);color:var(--muted)}
+.rpt small{font:500 .55rem/1.1 var(--f-body);opacity:.85;max-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rpt.W{background:var(--good-soft);color:var(--good)}.rpt.L{background:var(--bad-soft);color:var(--bad)}.rpt.D{background:var(--surface-2);color:var(--ink)}
+.rpt.bye{background:transparent;border:1px dashed var(--line)}.rpt.none{background:transparent}
+.rpt.live{background:var(--accent-soft);color:var(--accent);cursor:pointer;animation:pulse 1.4s infinite}
+.livedot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--good);vertical-align:middle;animation:pulse 1.4s infinite}
+.mvup,.mvdn,.mv0{display:block;font-size:.6rem;font-weight:800;line-height:1}.mvup{color:var(--good)}.mvdn{color:var(--bad)}.mv0{color:var(--muted)}
 .tbl{overflow-x:auto}
 .rank{font-family:var(--f-display);font-weight:800;width:28px}
 .fire{color:var(--bad);font-weight:800}
@@ -142,6 +152,7 @@ table.std tr.me td{background:var(--accent-soft)}
 .tcard:hover .t{color:var(--accent)}
 .tcard .t{font-family:var(--f-display);font-weight:800;font-size:1.05rem}
 .pairs{display:flex;flex-direction:column;gap:6px}
+.rrlist{display:flex;flex-direction:column;gap:12px;max-height:520px;overflow:auto;padding-right:4px}.rrp{display:flex;flex-direction:column;gap:6px}.rrn{font-weight:700;font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.pair .sq-dot{vertical-align:middle}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;background:var(--surface-2);font-size:.92rem}
 .pair .w,.pair .b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .pair .b{text-align:right}
@@ -2299,10 +2310,20 @@ const AR = {
   'Checkmate': 'كش مات', 'Stalemate': 'باتّ (تعادل)', 'Insufficient material': 'العساكر مش كفاية للكش مات', 'Threefold repetition': 'نفس الوضع اتكرر ٣ مرات', '50-move rule': 'قاعدة الخمسين نقلة',
   'Draw by agreement': 'تعادل بالتراضي', 'Agree draw': 'اتفقوا على تعادل', 'Turn the board after each move': 'اقلب الرقعة بعد كل نقلة',
   'Clocks start after the first move.': 'الساعة هتبدأ بعد أول نقلة.', 'to move. Clocks start after the first move.': 'عليه الدور. الساعة هتبدأ بعد أول نقلة.', 'to move.': 'عليه الدور.',
-  'This is an in-person game. Play it on this device, or enter the result from the tournament page.': 'ده ماتش وش لوش. العبوه على الجهاز ده، أو اكتبوا النتيجة من صفحة البطولة.',
+  'This game is played on one device. Play it here, or enter the result from the tournament page.': 'ده ماتش وش لوش. العبوه على الجهاز ده، أو اكتبوا النتيجة من صفحة البطولة.',
   "This game doesn't exist.": 'الماتش ده مش موجود.', 'Back': 'رجوع', 'No moves yet.': 'لسه محدش لعب.',
   'Browse moves': 'تصفح النقلات', 'First move': 'أول نقلة', 'Previous move': 'النقلة اللي فاتت', 'Previous move (←)': 'النقلة اللي فاتت', 'Next move': 'النقلة الجاية', 'Next move (→)': 'النقلة الجاية',
   'Back to the current position': 'ارجع للوضع الحالي', 'Current position': 'الوضع الحالي', 'Pieces captured': 'القطع اللي اتاكلت', 'Promote pawn': 'رقّي العسكري',
+  'Live leaderboard': 'الترتيب لايف', 'Total': 'المجموع', 'W-D-L': 'ف-ت-خ',
+  'Each round shows the points earned (1 win, ½ draw, 0 loss) and the opponent. ● means the game is being played now.': 'كل جولة بتوضح النقط اللي خدها اللاعب (1 فوز، ½ تعادل، 0 خسارة) واسم المنافس. ● معناها الماتش شغال دلوقتي.',
+  'Round robin planner': 'مخطط الدوري', '📋 Round robin planner': '📋 مخطط الدوري', 'Open planner': 'افتح المخطط', '📋 Planner': '📋 المخطط', 'Players (one per line)': 'اللاعيبة (كل اسم في سطر)', 'Clear': 'امسح',
+  'Type player names, get the full schedule, shuffle it and download a PDF.': 'اكتب أسماء اللاعيبة، هتطلعلك التقسيمة كاملة، لخبطها ونزّلها PDF.',
+  'Type the players, and the round robin schedule is made for you. Shuffle it, make it double, and download it as a PDF to print or share. Nothing is created in Club 64.': 'اكتب أسماء اللاعيبة والتقسيمة هتتعمل لوحدها. لخبطها، خليها دوري مزدوج، ونزّلها PDF تطبعها أو تبعتها. مفيش حاجة بتتعمل جوه Club 64.',
+  'Usernames play online. A typed name has no account: you play their games on one device or enter the result.': 'أصحاب الحسابات بيلعبوا أونلاين. الاسم المكتوب ملوش حساب: بتلعبوا ماتشاته على جهاز واحد أو تكتبوا النتيجة.',
+  'This game is played on one device. Play it here, or enter the result from the tournament page.': 'الماتش ده بيتلعب على جهاز واحد. العبوه هنا، أو اكتبوا النتيجة من صفحة البطولة.',
+  'Pairings': 'التقسيمة', '🔀 Shuffle': '🔀 لخبط الترتيب', 'Second half · colours reversed': 'الدور التاني · الألوان بالعكس', 'vs': 'ضد',
+  'Add at least two players to see the pairings.': 'ضيف لاعبين اتنين على الأقل عشان تشوف التقسيمة.',
+  'Add the players below. The pairings are generated for you, and you can shuffle them or make it a double round robin.': 'ضيف اللاعبين تحت. التقسيمة بتتعمل لوحدها، وتقدر تلخبطها أو تخليه دوري مزدوج.',
   'Queen': 'وزير', 'Rook': 'طابية', 'Bishop': 'فيل', 'Knight': 'حصان',
   // tournaments
   'Arena, Swiss and round robin': 'أرينا وسويسري ودوري', 'Create tournament': 'اعمل بطولة', 'Live now': 'شغالة دلوقتي', 'Upcoming': 'جاية قريب', 'Finished': 'خلصت', 'Cancelled': 'اتلغت', 'Live': 'لايف',
@@ -2320,8 +2341,8 @@ const AR = {
   'Players': 'اللعيبة', "I'm playing in this tournament": 'أنا هلعب في البطولة دي', 'Only my friends can join': 'صحابي بس اللي يدخلوا',
   "People who aren't your friends see a friend-request button instead of Join.": 'اللي مش من صحابك هيظهرله زرار طلب صداقة بدل الاشتراك.', 'Anyone who opens the link can join.': 'أي حد يفتح اللينك يقدر يدخل.',
   'Add players': 'ضيف لعيبة', 'Search a username, or type a name and press Enter': 'دوّر على اسم، أو اكتب اسم ودوس Enter',
-  'Usernames play online. A typed name is an in-person player: you play their games on one device or enter the result.': 'أصحاب الحسابات بيلعبوا أونلاين. الاسم المكتوب ده لعيب وش لوش: تلعبوا على جهاز واحد أو تكتبوا النتيجة.',
-  'Online player': 'لعيب أونلاين', 'In-person player': 'لعيب وش لوش', 'Give the tournament a name.': 'سمّي البطولة الأول.', 'Pick a valid date and time.': 'اختار يوم وساعة مظبوطين.',
+  'Usernames play online. A typed name has no account: you play their games on one device or enter the result.': 'أصحاب الحسابات بيلعبوا أونلاين. الاسم المكتوب ده لعيب وش لوش: تلعبوا على جهاز واحد أو تكتبوا النتيجة.',
+  'Online player': 'لعيب أونلاين', 'In-person player': 'لعيب وش لوش', 'Name only': 'اسم بس', 'Give the tournament a name.': 'سمّي البطولة الأول.', 'Pick a valid date and time.': 'اختار يوم وساعة مظبوطين.',
   "Couldn't create the tournament.": 'معرفناش نعمل البطولة.', 'Tournament created. Share the link with your players.': 'البطولة اتعملت 🎉 ابعت اللينك للشلة.',
   '← Tournaments': '→ البطولات', 'Host:': 'المنظم:', 'Join tournament': 'اشترك في البطولة', "You're in": 'إنت جوه ✔', 'Leave': 'اخرج منها', 'Withdraw': 'انسحب',
   'Starts in': 'تبدأ بعد', 'Starting…': 'بتبدأ…', 'Arena ends in': 'الأرينا تخلص بعد', 'Round': 'الجولة', 'Go to your game': 'روح لماتشك',
@@ -2334,7 +2355,7 @@ const AR = {
   '#': '#', 'Player': 'اللعيب', 'Points': 'النقط', 'Score': 'النتيجة', 'Played': 'لعب', 'Buchholz': 'بوخهولز', 'S-B': 'S-B', 'Win %': 'نسبة الكسب', 'Recent': 'آخر ماتشات',
   'in person': 'وش لوش', 'withdrawn': 'انسحب', 'host': 'المنظم', 'Add a player': 'ضيف لعيب', 'Username, or a name and Enter': 'اسم مستخدم، أو اكتب اسم ودوس Enter',
   'Remove player': 'شيل اللعيب', 'Host controls': 'تحكم المنظم', 'Start now': 'ابدأ دلوقتي', 'End arena now': 'خلّص الأرينا دلوقتي', 'Cancel tournament': 'الغي البطولة',
-  'Start now skips the countdown.': '"ابدأ دلوقتي" بيتخطى العداد.', 'In-person games need a result: use the result buttons next to each pairing.': 'ماتشات وش لوش محتاجة نتيجة: استخدم الزراير اللي جنب كل ماتش.',
+  'Start now skips the countdown.': '"ابدأ دلوقتي" بيتخطى العداد.', 'Games added by name need a result: use the result buttons next to each pairing.': 'ماتشات وش لوش محتاجة نتيجة: استخدم الزراير اللي جنب كل ماتش.',
   'Start the tournament now?': 'نبدأ البطولة دلوقتي؟', 'Cancel this tournament?': 'نلغي البطولة؟', 'It will be marked as cancelled for everyone. This cannot be undone.': 'هتتلغي عند الكل، ومفيش رجوع.',
   'End the arena now?': 'نخلّص الأرينا دلوقتي؟', 'No new games will be paired. Games in progress finish normally.': 'مفيش ماتشات جديدة هتتعمل، واللي شغال هيكمل عادي.', 'End arena': 'خلّصها',
   'Leave this tournament?': 'هتخرج من البطولة؟', 'You can join again before it starts.': 'تقدر ترجع تاني قبل ما تبدأ.', 'Withdraw from this tournament?': 'هتنسحب من البطولة؟',
@@ -2358,8 +2379,8 @@ const AR = {
   "Couldn't save that. Log out and back in, then try again.": 'معرفناش نحفظ. اخرج وادخل تاني وجرّب.', "Couldn't save. Check your connection and try again.": 'معرفناش نحفظ. شوف النت وجرّب تاني.',
   'Storage is full. Delete old tournaments to free space.': 'المساحة اتملت. امسح بطولات قديمة.', "The chess engine didn't load. Check your internet connection and reload.": 'محرك الشطرنج ماحملش. شوف النت واعمل ريفريش.',
   'Practice on this device': 'تمرين على الجهاز ده',
-  "You're using the offline version. Everything is saved on this device only. You can run in-person tournaments with player names and play on one shared screen. To play friends online, open the": 'إنت شغال على النسخة الأوفلاين، وكل حاجة متخزنة على الجهاز ده بس. تقدر تعمل بطولات وش لوش بأسماء اللعيبة وتلعبوا على شاشة واحدة. عشان تلعب مع صحابك أونلاين، افتح',
-  "You're using the offline version. Everything is saved on this device only. You can run in-person tournaments with player names and play on one shared screen.": 'إنت شغال على النسخة الأوفلاين، وكل حاجة متخزنة على الجهاز ده بس. تقدر تعمل بطولات وش لوش بأسماء اللعيبة وتلعبوا على شاشة واحدة.',
+  "You're using the offline version. Everything is saved on this device only. You can run tournaments with player names and play on one shared screen. To play friends online, open the": 'إنت شغال على النسخة الأوفلاين، وكل حاجة متخزنة على الجهاز ده بس. تقدر تعمل بطولات وش لوش بأسماء اللعيبة وتلعبوا على شاشة واحدة. عشان تلعب مع صحابك أونلاين، افتح',
+  "You're using the offline version. Everything is saved on this device only. You can run tournaments with player names and play on one shared screen.": 'إنت شغال على النسخة الأوفلاين، وكل حاجة متخزنة على الجهاز ده بس. تقدر تعمل بطولات وش لوش بأسماء اللعيبة وتلعبوا على شاشة واحدة.',
   'online Club 64': 'Club 64 الأونلاين',
   'All games': 'كل الماتشات', 'All your games': 'كل ماتشاتك', 'History': 'الأرشيف', '← Play': '← العب', 'All': 'الكل', 'Vs friends': 'ضد الصحاب', 'Bots & one device': 'بوتات وجهاز واحد',
   'No finished games yet. Games you finish against friends and bots show up here.': 'لسه مفيش ماتشات خلصت. أي ماتش تخلّصه ضد صحابك أو البوتات هيظهر هنا.',
@@ -2942,7 +2963,7 @@ function routeFromHash() {
   const h = (location.hash || '').slice(1);
   if (h.startsWith('t-')) return { view: 'tour', id: h.slice(2) };
   if (h.startsWith('g-')) return { view: 'game', id: h.slice(2) };
-  if (['play', 'tours', 'friends', 'bots', 'history', 'chat', 'settings', 'offline', 'clock'].includes(h)) return { view: h };
+  if (['play', 'tours', 'friends', 'bots', 'history', 'chat', 'settings', 'offline', 'clock', 'planner'].includes(h)) return { view: h };
   return { view: 'play' };
 }
 function syncContext() {
@@ -3253,23 +3274,24 @@ function standings(T, gs) {
   const rows = {};
   for (const [k, v] of Object.entries(T.players || {})) {
     if (!v || (v.withdrawn && T.status === 'scheduled')) continue;
-    rows[k] = { key: k, score: 0, played: 0, w: 0, d: 0, l: 0, opps: [], res: [], streak: 0, fire: false, tb: 0, byes: ((T.byes || {})[k] || []).length, whites: 0, blacks: 0, last: null, withdrawn: !!v.withdrawn };
+    rows[k] = { key: k, score: 0, played: 0, w: 0, d: 0, l: 0, opps: [], res: [], streak: 0, fire: false, tb: 0, byes: ((T.byes || {})[k] || []).length, whites: 0, blacks: 0, last: null, withdrawn: !!v.withdrawn, byRound: {}, liveRound: {} };
   }
   const fin = gs.filter(g => g.status === 'finished' && g.result && g.result !== '*').sort((a, b) => (a.finishedAt || 0) - (b.finishedAt || 0));
-  for (const g of gs) { if (g.result === '*') continue; if (rows[g.white]) rows[g.white].whites++; if (rows[g.black]) rows[g.black].blacks++; }
+  for (const g of gs) { if (g.status === 'active' && g.round) { if (rows[g.white]) rows[g.white].liveRound[g.round] = { opp: g.black, col: 'w', id: g.id }; if (rows[g.black]) rows[g.black].liveRound[g.round] = { opp: g.white, col: 'b', id: g.id }; } if (g.result === '*') continue; if (rows[g.white]) rows[g.white].whites++; if (rows[g.black]) rows[g.black].blacks++; }
   for (const g of fin) {
     for (const [k, col] of [[g.white, 'w'], [g.black, 'b']]) {
       const r = rows[k]; if (!r) continue;
       const s = g.result === '1/2-1/2' ? .5 : ((g.result === '1-0') === (col === 'w')) ? 1 : 0;
       const opp = col === 'w' ? g.black : g.white;
-      r.played++; r.opps.push({ opp, s }); r.last = opp;
+      r.played++; r.opps.push({ opp, s }); r.last = opp; if (g.round) r.byRound[g.round] = { s, opp, col };
       if (s === 1) r.w++; else if (s === .5) r.d++; else r.l++;
       r.res.push(s === 1 ? 'W' : s === .5 ? 'D' : 'L');
       if (T.format === 'arena') { const pts = s === 1 ? 2 : s === .5 ? 1 : 0; r.score += r.streak >= 2 ? pts * 2 : pts; r.streak = s === 1 ? r.streak + 1 : 0; r.fire = r.streak >= 2; }
       else r.score += s;
     }
   }
-  if (T.format === 'swiss') for (const r of Object.values(rows)) r.score += r.byes;
+  if (T.format === 'swiss') for (const r of Object.values(rows)) { r.score += r.byes; for (const rn of ((T.byes || {})[r.key] || [])) r.byRound[rn] = { s: 1, bye: true }; }
+  if (T.format === 'rr') for (let rn = 1; rn <= (T.round || 0); rn++) for (const [a, b] of rrRound(T, rn)) { const k = a && !b ? a : b && !a ? b : null; if (k && rows[k]) rows[k].byRound[rn] = { s: 0, bye: true }; }
   for (const r of Object.values(rows)) {
     if (T.format === 'swiss') r.tb = r.opps.reduce((a, o) => a + ((rows[o.opp] && rows[o.opp].score) || 0), 0);
     else if (T.format === 'rr') r.tb = r.opps.reduce((a, o) => a + o.s * ((rows[o.opp] && rows[o.opp].score) || 0), 0);
@@ -3324,6 +3346,20 @@ function rrSchedule(keys, double) {
   if (double) rounds.push(...rounds.map(rd => rd.map(([a, b]) => [b, a])));
   return rounds;
 }
+function shuffled(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function keepOrder(order, keys) { const set = new Set(keys); const o = (order || []).filter(k => set.has(k)); for (const k of keys) if (!o.includes(k)) o.push(k); return o; }
+function rrOrder(T) { return keepOrder(T.order, seedOrder(T)); }
+function rrPreviewHTML(keys, double, nameOf, opts = {}) {
+  const head = `<div class="spread"><h2>Pairings</h2><div class="row">${opts.canEdit ? `<button type="button" class="btn sm" data-act="${opts.shuffleAct}" ${keys.length < 3 ? 'disabled' : ''}>🔀 Shuffle</button>` : ''}${opts.pdfAct ? `<button type="button" class="btn sm primary" data-act="${opts.pdfAct}" ${keys.length < 2 ? 'disabled' : ''}>⬇ PDF</button>` : ''}</div></div>
+    ${opts.canEdit ? `<label class="row"><input type="checkbox" data-act="${opts.doubleAct}" ${double ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--accent)"> Double round robin (play everyone twice, once with each colour)</label>` : ''}`;
+  if (keys.length < 2) return `${head}<div class="empty small">Add at least two players to see the pairings.</div>`;
+  const rounds = rrSchedule(keys, double); const half = rounds.length / (double ? 2 : 1);
+  const body = rounds.map((rd, i) => {
+    const games = rd.filter(([a, b]) => a && b), bye = rd.find(([a, b]) => !a || !b);
+    return `${double && i === half ? '<div class="label" style="margin-top:6px">Second half · colours reversed</div>' : ''}<div class="rrp"><span class="rrn">Round ${i + 1}</span><div class="pairs">${games.map(([a, b]) => `<div class="pair"><span class="w"><span class="sq-dot w"></span>${esc(nameOf(a))}</span><span class="sc">vs</span><span class="b">${esc(nameOf(b))}<span class="sq-dot b" style="margin-left:6px"></span></span><span></span></div>`).join('')}</div>${bye ? `<div class="small muted">${esc(nameOf(bye[0] || bye[1]))} has a bye this round.</div>` : ''}</div>`;
+  }).join('');
+  return `${head}<p class="small muted" style="margin:0">${rounds.length} rounds · ${rounds.reduce((n, rd) => n + rd.filter(([a, b]) => a && b).length, 0)} games.${opts.note ? ' ' + opts.note : ''}</p><div class="rrlist">${body}</div>`;
+}
 const totalRounds = T => T.format === 'rr' ? (T.schedule || []).length : T.format === 'swiss' ? (T.totalRounds || 0) : 0;
 function rrRound(T, r) { const raw = (T.schedule || [])[r - 1] || []; return raw.map(x => Array.isArray(x) ? x : [x.w ?? null, x.b ?? null]); }
 function presentKeys() {
@@ -3377,7 +3413,7 @@ async function advance(T, gs) {
       const total = T.rounds > 0 ? Math.min(T.rounds, Math.max(1, keys.length - 1)) : swissTotal(keys.length);
       T.totalRounds = total; await startRound(T, gs, 1, { status: 'running', startedAt: t, totalRounds: total }); return;
     }
-    const sched = rrSchedule(seedOrder(T), !!T.double).map(rd => rd.map(([a, b]) => ({ w: a, b: b })));
+    const sched = rrSchedule(rrOrder(T), !!T.double).map(rd => rd.map(([a, b]) => ({ w: a, b: b })));
     T.schedule = sched; await startRound(T, gs, 1, { status: 'running', startedAt: t, schedule: sched }); return;
   }
   if (T.status !== 'running') return;
@@ -3512,7 +3548,7 @@ function renderNow() {
 }
 function modeBanner() {
   if (S.mode !== 'local') return '';
-  return `<div class="banner info">You're using the offline version. Everything is saved on this device only. You can run in-person tournaments with player names and play on one shared screen.${APP_URL && !APP_URL.startsWith('__') ? ` To play friends online, open the <a href="${esc(APP_URL)}" target="_blank" rel="noopener">online Club 64</a>.` : ''}</div>`;
+  return `<div class="banner info">You're using the offline version. Everything is saved on this device only. You can run tournaments with player names and play on one shared screen.${APP_URL && !APP_URL.startsWith('__') ? ` To play friends online, open the <a href="${esc(APP_URL)}" target="_blank" rel="noopener">online Club 64</a>.` : ''}</div>`;
 }
 function tcPicker(sel, act = 'tc') {
   return `<div class="tcgrid">${Object.entries(TC_PRESETS).map(([cat, list]) => `<div class="cat">${CAT_NAME[cat]}</div><div class="tcrow">${list.map(([b, i]) => `<button class="tc" data-act="${act}" data-b="${b}" data-i="${i}" aria-pressed="${sel[0] === b && sel[1] === i}">${tcLabel(b, i)}</button>`).join('')}</div>`).join('')}
@@ -3755,7 +3791,7 @@ VIEWS.tours = {
     const done = S.tournaments.filter(t => t.status === 'finished' || t.status === 'cancelled').slice(0, 20);
     const sec = (title, list, emptyMsg) => `<section class="card"><h2>${title}</h2>${list.length ? list.map(tourCard).join('') : `<div class="empty">${emptyMsg}</div>`}</section>`;
     return `<div class="stack">${modeBanner()}
-      <div class="spread"><div><span class="label">Tournaments</span><h1>Arena, Swiss and round robin</h1></div><button class="btn primary lg" data-act="nav" data-v="create">Create tournament</button></div>
+      <div class="spread"><div><span class="label">Tournaments</span><h1>Arena, Swiss and round robin</h1></div><div class="row"><button class="btn lg" data-act="nav" data-v="planner" title="Plan a round robin and download it as a PDF">📋 Planner</button><button class="btn primary lg" data-act="nav" data-v="create">Create tournament</button></div></div>
       <div class="grid2"><div class="stack">${sec('Live now', live, 'Nothing running right now.')}${sec('Upcoming', up, 'No tournaments scheduled. Create one and share the link.')}</div>
       <div class="stack">${sec('Finished', done, 'Finished tournaments appear here.')}</div></div></div>`;
   },
@@ -3781,6 +3817,7 @@ VIEWS.create = {
       <section class="card stack"><div class="field"><label class="label" for="cf-name">Tournament name</label><input id="cf-name" type="text" maxlength="60" placeholder="e.g. Friday Night Blitz" value="${esc(D.name)}" required></div></section>
       <section class="card stack"><h2>Format</h2><div class="seg" id="cf-format">${Object.entries(FORMAT).map(([k, f]) => `<button type="button" data-act="cf-format" data-f="${k}" aria-pressed="${D.format === k}"><b>${f.name}</b><span>${f.blurb}</span></button>`).join('')}</div>
         <div id="cf-fmtopts"></div></section>
+      <section class="card stack" id="cf-rrprev" hidden></section>
       <section class="card stack"><div class="spread"><h2>Time control</h2><span class="pill mono" id="cf-tclabel">${fmtTC(D.tc[0], D.tc[1])}</span></div><div id="cf-tc">${tcPicker(D.tc, 'cftc')}</div></section>
       <section class="card stack"><h2>Start time</h2>
         <div class="fields"><div class="field"><label class="label" for="cf-date">Date</label><input id="cf-date" type="date" value="${D.date}" required></div>
@@ -3792,7 +3829,7 @@ VIEWS.create = {
         <label class="row"><input type="checkbox" id="cf-playing" ${D.playing ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--accent)"> I'm playing in this tournament</label>
         ${S.mode === 'online' ? `<label class="row"><input type="checkbox" id="cf-open" ${D.friendsOnly ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--accent)"> Only my friends can join</label><p class="small muted" style="margin-top:-8px">${D.friendsOnly ? 'People who aren\'t your friends see a friend-request button instead of Join.' : 'Anyone who opens the link can join.'}</p>` : '<input type="checkbox" id="cf-open" hidden>'}
         <div class="field"><label class="label" for="cf-q">Add players</label><input id="cf-q" type="text" placeholder="Search a username, or type a name and press Enter" autocomplete="off" value="${esc(D.q)}"><div id="cf-sugg"></div></div>
-        <p class="small muted">Usernames play online. A typed name is an in-person player: you play their games on one device or enter the result.</p>
+        <p class="small muted">Usernames play online. A typed name has no account: you play their games on one device or enter the result.</p>
         <div class="chips" id="cf-chips"></div></section>
       <div class="row"><button class="btn primary lg" type="submit">Create tournament</button><button class="btn lg" type="button" data-act="nav" data-v="tours">Cancel</button><span class="small" id="cf-err" style="color:var(--bad)"></span></div>
       </form></div>`;
@@ -3812,7 +3849,8 @@ VIEWS.create = {
     const fo = $('#cf-fmtopts');
     if (D.format === 'arena') fo.innerHTML = `<div class="field" style="max-width:260px"><label class="label" for="cf-dur">Duration</label><select id="cf-dur">${[20, 30, 45, 60, 90, 120, 180].map(m => `<option value="${m}" ${D.duration === m ? 'selected' : ''}>${m} minutes</option>`).join('')}</select></div>`;
     else if (D.format === 'swiss') fo.innerHTML = `<div class="field" style="max-width:260px"><label class="label" for="cf-rounds">Rounds</label><select id="cf-rounds"><option value="0" ${!D.rounds ? 'selected' : ''}>Automatic (based on players)</option>${[3, 4, 5, 6, 7, 8, 9, 11].map(n => `<option value="${n}" ${D.rounds === n ? 'selected' : ''}>${n} rounds</option>`).join('')}</select></div>`;
-    else fo.innerHTML = `<label class="row"><input type="checkbox" id="cf-double" ${D.double ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--accent)"> Double round robin (play everyone twice, once with each colour)</label>`;
+    else fo.innerHTML = `<p class="small muted" style="margin:0">Add the players below. The pairings are generated for you, and you can shuffle them or make it a double round robin.</p>`;
+    const rp = $('#cf-rrprev'); if (rp) { rp.hidden = D.format !== 'rr'; if (D.format === 'rr') { const dk = draftKeys(D); D.order = keepOrder(D.order, dk); rp.innerHTML = rrPreviewHTML(D.order, D.double, k => k === S.uid ? S.me.username : (D.players.find(p => p.key === k) || {}).off ? D.players.find(p => p.key === k).name : pname(k), { canEdit: true, shuffleAct: 'cf-shuffle', doubleAct: 'cf-double', pdfAct: 'cf-pdf', note: 'Players who join later are added at the end.' }); } }
     const dur = $('#cf-dur'); if (dur) dur.onchange = () => { D.duration = +dur.value; };
     const rd = $('#cf-rounds'); if (rd) rd.onchange = () => { D.rounds = +rd.value; };
     const dbl = $('#cf-double'); if (dbl) dbl.onchange = () => { D.double = dbl.checked; };
@@ -3823,11 +3861,130 @@ VIEWS.create = {
     const q = D.q.trim().toLowerCase();
     const taken = new Set(D.players.map(p => p.key));
     const hits = q ? Object.values(S.profiles).filter(p => p.id !== S.uid && !taken.has(p.id) && (p.lower || '').includes(q)).slice(0, 6) : [];
-    $('#cf-sugg').innerHTML = q ? `<div class="sugg">${hits.map(p => `<button type="button" data-act="cf-add" data-k="${esc(p.id)}"><span><b>${esc(p.username)}</b></span><span class="small muted">Online player</span></button>`).join('')}<button type="button" data-act="cf-add-name"><span>Add “${esc(D.q.trim().slice(0, 30))}”</span><span class="small muted">In-person player</span></button></div>` : '';
+    $('#cf-sugg').innerHTML = q ? `<div class="sugg">${hits.map(p => `<button type="button" data-act="cf-add" data-k="${esc(p.id)}"><span><b>${esc(p.username)}</b></span><span class="small muted">Online player</span></button>`).join('')}<button type="button" data-act="cf-add-name"><span>Add “${esc(D.q.trim().slice(0, 30))}”</span><span class="small muted">Name only</span></button></div>` : '';
     $('#cf-chips').innerHTML = (D.playing ? `<span class="chip">${esc(S.me.username)} (you)</span>` : '') + D.players.map((p, i) => `<span class="chip ${p.off ? 'off' : ''}">${esc(p.off ? p.name : pname(p.key))}<button type="button" data-act="cf-rm" data-i="${i}" aria-label="Remove">×</button></span>`).join('');
   },
   update() { VIEWS.create.refresh && $('#cf') && VIEWS.create.refresh(); },
 };
+/* ---------- schedule PDF (drawn on canvas, so any language works) ---------- */
+function pdfFromJpegs(pages) {
+  const enc = new TextEncoder(); const parts = []; let len = 0; const offs = [];
+  const add = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
+  const obj = (n, body) => { offs[n] = len; add(`${n} 0 obj\n`); body(); add('\nendobj\n'); };
+  const n = pages.length, W = 595.28, H = 841.89;
+  add('%PDF-1.4\n');
+  obj(1, () => add('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2, () => add(`<< /Type /Pages /Count ${n} /Kids [${pages.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}] >>`));
+  pages.forEach((pg, i) => {
+    const po = 3 + i * 3, co = po + 1, io = po + 2; const cs = `q ${W} 0 0 ${H} 0 0 cm /Im${i} Do Q`;
+    obj(po, () => add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im${i} ${io} 0 R >> >> /Contents ${co} 0 R >>`));
+    obj(co, () => { add(`<< /Length ${cs.length} >>\nstream\n`); add(cs); add('\nendstream'); });
+    obj(io, () => { add(`<< /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.data.length} >>\nstream\n`); add(pg.data); add('\nendstream'); });
+  });
+  const total = 3 + n * 3; const xref = len;
+  add(`xref\n0 ${total}\n0000000000 65535 f \n`); for (let i = 1; i < total; i++) add(String(offs[i]).padStart(10, '0') + ' 00000 n \n');
+  add(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+function schedulePdf({ title, keys, double, nameOf, sub }) {
+  const PW = 1240, PH = 1754, M = 90; const pages = []; let cv, c, y;
+  const font = (wt, px) => `${wt} ${px}px system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Arial, sans-serif`;
+  const fit = (t, max) => { t = String(t); if (c.measureText(t).width <= max) return t; while (t.length > 1 && c.measureText(t + '…').width > max) t = t.slice(0, -1); return t + '…'; };
+  const footer = () => { c.fillStyle = '#8a94a0'; c.font = font(500, 18); c.textAlign = 'left'; c.fillText(fit(title, 700), M, PH - 50); c.textAlign = 'right'; c.fillText(`Club 64 · page ${pages.length + 1}`, PW - M, PH - 50); c.textAlign = 'left'; };
+  const flush = () => { footer(); const u = cv.toDataURL('image/jpeg', .9); pages.push({ w: PW, h: PH, data: Uint8Array.from(atob(u.split(',')[1]), ch => ch.charCodeAt(0)) }); };
+  const newPage = () => { if (cv) flush(); cv = document.createElement('canvas'); cv.width = PW; cv.height = PH; c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, PW, PH); c.textBaseline = 'middle'; y = M; };
+  const need = h => { if (y + h > PH - 100) newPage(); };
+  newPage();
+  c.fillStyle = '#17202b'; c.font = font(800, 46); c.fillText(fit(title, PW - 2 * M), M, y + 24); y += 64;
+  c.fillStyle = '#5b6876'; c.font = font(500, 22); c.fillText(fit(sub, PW - 2 * M), M, y + 10); y += 44;
+  c.fillStyle = '#b8862b'; c.fillRect(M, y, PW - 2 * M, 4); y += 34;
+  c.fillStyle = '#17202b'; c.font = font(800, 26); c.fillText('Players', M, y + 12); y += 44;
+  const cols = 3, cw = (PW - 2 * M) / cols; c.font = font(500, 22);
+  keys.forEach((k, i) => { const col = i % cols, row = Math.floor(i / cols); c.fillStyle = '#5b6876'; c.font = font(500, 22); c.fillText(`${i + 1}.`, M + col * cw, y + row * 36 + 12); c.fillStyle = '#17202b'; c.fillText(fit(nameOf(k), cw - 60), M + col * cw + 44, y + row * 36 + 12); });
+  y += Math.ceil(keys.length / cols) * 36 + 30;
+  const rounds = rrSchedule(keys, double); const half = rounds.length / (double ? 2 : 1);
+  const colW = { b: 0, w: 420, r: 180 }; const xR = M + colW.b + colW.w, xB = xR + colW.r;
+  rounds.forEach((rd, i) => {
+    const games = rd.filter(([a, b]) => a && b), bye = rd.find(([a, b]) => !a || !b);
+    need(70 + games.length * 52 + (bye ? 40 : 0) + (double && i === half ? 50 : 0));
+    if (double && i === half) { c.fillStyle = '#b8862b'; c.font = font(800, 22); c.fillText('SECOND HALF · COLOURS REVERSED', M, y + 12); y += 46; }
+    c.fillStyle = '#17202b'; c.fillRect(M, y, PW - 2 * M, 48); c.fillStyle = '#fff'; c.font = font(800, 24); c.fillText(`Round ${i + 1}`, M + 18, y + 25);
+    c.font = font(600, 17); c.textAlign = 'right'; c.fillText('WHITE', xR - 24, y + 25); c.textAlign = 'center'; c.fillText('RESULT', xR + colW.r / 2, y + 25); c.textAlign = 'left'; c.fillText('BLACK', xB + 24, y + 25); y += 48;
+    games.forEach(([a, b], j) => {
+      if (j % 2) { c.fillStyle = '#f4f5f7'; c.fillRect(M, y, PW - 2 * M, 52); }
+      c.strokeStyle = '#d8dde3'; c.lineWidth = 1; c.beginPath(); c.moveTo(M, y + 52); c.lineTo(PW - M, y + 52); c.stroke();
+      
+      c.fillStyle = '#17202b'; c.font = font(600, 24); c.textAlign = 'right'; c.fillText(fit(nameOf(a), colW.w - 50), xR - 30, y + 27);
+      c.strokeStyle = '#17202b'; c.lineWidth = 1.5; c.strokeRect(xR + 16, y + 10, 58, 32); c.strokeRect(xR + colW.r - 74, y + 10, 58, 32); c.textAlign = 'center'; c.fillStyle = '#8a94a0'; c.font = font(500, 22); c.fillText('–', xR + colW.r / 2, y + 27);
+      c.textAlign = 'left'; c.fillStyle = '#17202b'; c.font = font(600, 24); c.fillText(fit(nameOf(b), PW - M - xB - 40), xB + 30, y + 27);
+      c.fillStyle = '#ffffff'; c.beginPath(); c.arc(xR - 12, y + 27, 6, 0, 7); c.fill(); c.strokeStyle = '#17202b'; c.lineWidth = 1.5; c.stroke(); c.fillStyle = '#17202b'; c.beginPath(); c.arc(xB + 12, y + 27, 6, 0, 7); c.fill();
+      y += 52;
+    });
+    if (bye) { c.fillStyle = '#5b6876'; c.font = font(500, 21); c.textAlign = 'left'; c.fillText(fit(`${nameOf(bye[0] || bye[1])} has a bye this round.`, PW - 2 * M), M + 12, y + 22); y += 40; }
+    y += 26;
+  });
+  newPage();
+  c.fillStyle = '#17202b'; c.font = font(800, 34); c.fillText('Score sheet', M, y + 18); y += 50;
+  c.fillStyle = '#5b6876'; c.font = font(500, 20); c.fillText(double ? 'Two games per pair: write the first-half result on the left and the second-half result on the right.' : 'Write 1, ½ or 0 in each box. Read across for each player.', M, y + 10); y += 44;
+  const n = keys.length, totW = 110, nameW = Math.max(200, Math.min(320, PW - 2 * M - totW - n * 40)), cell = Math.max(30, Math.min(80, (PW - 2 * M - nameW - totW) / n)), rowH = Math.min(56, Math.max(34, cell));
+  c.font = font(700, 18); c.fillStyle = '#17202b'; c.textAlign = 'center';
+  for (let j = 0; j < n; j++) c.fillText(String(j + 1), M + nameW + j * cell + cell / 2, y + rowH / 2);
+  c.fillText('Total', M + nameW + n * cell + totW / 2, y + rowH / 2); c.textAlign = 'left'; y += rowH;
+  for (let i = 0; i < n; i++) {
+    if (y + rowH > PH - 100) newPage();
+    c.strokeStyle = '#17202b'; c.lineWidth = 1.2; c.strokeRect(M, y, nameW, rowH);
+    c.fillStyle = '#17202b'; c.font = font(600, Math.min(22, rowH * .45)); c.fillText(fit(`${i + 1}. ${nameOf(keys[i])}`, nameW - 20), M + 10, y + rowH / 2);
+    for (let j = 0; j < n; j++) { const x = M + nameW + j * cell; if (i === j) { c.fillStyle = '#5b6876'; c.fillRect(x, y, cell, rowH); } else if (double) { c.strokeStyle = '#c3c9d0'; c.lineWidth = 1; c.beginPath(); c.moveTo(x + cell / 2, y + 4); c.lineTo(x + cell / 2, y + rowH - 4); c.stroke(); } c.strokeStyle = '#17202b'; c.lineWidth = 1.2; c.strokeRect(x, y, cell, rowH); }
+    c.strokeRect(M + nameW + n * cell, y, totW, rowH); y += rowH;
+  }
+  flush();
+  return pdfFromJpegs(pages);
+}
+function downloadSchedulePdf(opts) {
+  if (opts.keys.length < 2) { toast('Add at least two players first.'); return; }
+  try {
+    const blob = schedulePdf(opts); const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = (String(opts.title || 'Round robin').replace(/[\\/:*?"<>|#]+/g, ' ').trim() || 'Round robin') + ' - schedule.pdf';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+    S.lastPdf = blob;
+  } catch (e) { toast("Couldn't make the PDF on this device."); }
+}
+function rrSub(keys, double, extra) { const r = rrSchedule(keys, double); return `${double ? 'Double' : 'Single'} round robin · ${keys.length} players · ${r.length} rounds · ${r.reduce((n, rd) => n + rd.filter(([a, b]) => a && b).length, 0)} games${extra ? ' · ' + extra : ''}`; }
+
+/* ---------- round robin planner (no account needed) ---------- */
+const PLAN_KEY = 'club64-planner';
+function planLoad() { if (S.plan) return S.plan; let p = null; try { p = JSON.parse(localStorage.getItem(PLAN_KEY) || 'null'); } catch (e) {} S.plan = p && typeof p.text === 'string' ? p : { title: '', text: '', names: [], double: false, order: [] }; return S.plan; }
+function planSave() { try { localStorage.setItem(PLAN_KEY, JSON.stringify(S.plan)); } catch (e) {} }
+function planParse(text) { const seen = {}; return String(text || '').split(/\n|,/).map(x => x.trim().slice(0, 40)).filter(Boolean).map(n => { const k = n.toLowerCase(); seen[k] = (seen[k] || 0) + 1; return seen[k] > 1 ? `${n} (${seen[k]})` : n; }); }
+VIEWS.planner = {
+  html() {
+    const P = planLoad();
+    return `<div class="stack" style="max-width:820px;margin:0 auto">
+      <div class="spread"><div><span class="label">Tool · works offline</span><h1>📋 Round robin planner</h1></div><button class="btn" data-act="nav" data-v="${S.uid && S.me ? 'tours' : 'offline'}">← Back</button></div>
+      <p class="muted" style="margin:0">Type the players, and the round robin schedule is made for you. Shuffle it, make it double, and download it as a PDF to print or share. Nothing is created in Club 64.</p>
+      <section class="card stack">
+        <div class="field"><label class="label" for="pl-title">Tournament name</label><input id="pl-title" type="text" maxlength="60" placeholder="e.g. Friday Night Blitz" value="${esc(P.title)}"></div>
+        <div class="field"><label class="label" for="pl-names">Players (one per line)</label><textarea id="pl-names" rows="8" class="copyta" style="font-family:var(--f-body);font-size:1rem" placeholder="Islam&#10;Ammar&#10;Adam&#10;Amir">${esc(P.text)}</textarea></div>
+        <div class="row"><span class="pill" id="pl-count"></span><button type="button" class="btn sm" data-act="pl-clear">Clear</button></div>
+      </section>
+      <section class="card stack" id="pl-prev"></section>
+    </div>`;
+  },
+  mount() {
+    const P = planLoad();
+    $('#pl-title').addEventListener('input', e => { P.title = e.target.value; planSave(); });
+    $('#pl-names').addEventListener('input', e => { P.text = e.target.value; planSave(); VIEWS.planner.refresh(); });
+    VIEWS.planner.refresh();
+  },
+  refresh() {
+    const P = planLoad(); const box = $('#pl-prev'); if (!box) return;
+    P.names = planParse(P.text); P.order = keepOrder(P.order, P.names);
+    $('#pl-count').textContent = `${P.names.length} player${P.names.length === 1 ? '' : 's'}`;
+    box.innerHTML = rrPreviewHTML(P.order, !!P.double, k => k, { canEdit: true, shuffleAct: 'pl-shuffle', doubleAct: 'pl-double', pdfAct: 'pl-pdf' });
+  },
+  update() { },
+};
+function draftKeys(D) { return [...(D.playing && S.uid ? [S.uid] : []), ...D.players.map(p => p.key)]; }
 function addDraftPlayer(p) { const D = S.draft; if (!D.players.some(x => x.key === p.key)) D.players.push(p); D.q = ''; const q = $('#cf-q'); if (q) { q.value = ''; q.focus(); } VIEWS.create.refresh(); }
 async function createTournament() {
   const D = S.draft; const err = m => { $('#cf-err').textContent = m; };
@@ -3837,7 +3994,7 @@ async function createTournament() {
   const players = {};
   if (D.playing) players[S.uid] = { joinedAt: t };
   for (const p of D.players) players[p.key] = p.off ? { name: p.name, off: true, joinedAt: t } : { joinedAt: t };
-  const T = { name: D.name.trim().slice(0, 60), format: D.format, base: D.tc[0], inc: D.tc[1], cat: tcCat(D.tc[0], D.tc[1]), startAt: Math.max(startAt, t), tz: D.tz, host: S.uid, createdAt: t, duration: D.duration, rounds: D.rounds, double: D.double, openJoin: !D.friendsOnly, joinRule: D.friendsOnly && S.mode === 'online' ? 'friends' : 'link', status: 'scheduled', round: 0, players, byes: {} };
+  const T = { name: D.name.trim().slice(0, 60), format: D.format, base: D.tc[0], inc: D.tc[1], cat: tcCat(D.tc[0], D.tc[1]), startAt: Math.max(startAt, t), tz: D.tz, host: S.uid, createdAt: t, duration: D.duration, rounds: D.rounds, double: D.double, ...(D.format === 'rr' && D.order ? { order: keepOrder(D.order, draftKeys(D)) } : {}), openJoin: !D.friendsOnly, joinRule: D.friendsOnly && S.mode === 'online' ? 'friends' : 'link', status: 'scheduled', round: 0, players, byes: {} };
   try {
     await w(S.db.doc('tournaments/' + id).set(T));
     for (const p of D.players) if (!p.off) S.db.collection('invites').add({ kind: 'tournament', from: S.uid, to: p.key, tid: id, status: 'pending', createdAt: t }).catch(() => {});
@@ -3871,11 +4028,32 @@ function pairRow(g, T) {
     <span class="acts">${!g.manual ? `<button class="btn sm ${mine && g.status === 'active' ? 'primary' : ''}" data-act="open-game" data-id="${g.id}">${mine && g.status === 'active' ? 'Play' : g.status === 'active' ? 'Watch' : 'View'}</button>` : ''}
     ${canRecord && T.status === 'running' && g.status === 'active' ? `<button class="btn sm primary" data-act="play-here" data-id="${g.id}">Play here</button><button class="btn sm" data-act="rec" data-id="${g.id}" data-r="1-0" title="White won">1–0</button><button class="btn sm" data-act="rec" data-id="${g.id}" data-r="1/2-1/2" title="Draw">½</button><button class="btn sm" data-act="rec" data-id="${g.id}" data-r="0-1" title="Black won">0–1</button>` : ''}</span></div>`;
 }
-function standingsTable(T, st) {
+function standingsTable(T, st, gs) {
   const arena = T.format === 'arena';
   const tbName = T.format === 'swiss' ? 'Buchholz' : T.format === 'rr' ? 'S-B' : 'Win %';
-  return `<div class="tbl"><table class="std"><thead><tr><th>#</th><th>Player</th><th class="num">${arena ? 'Points' : 'Score'}</th><th class="num">Played</th><th class="num">${tbName}</th>${arena ? '<th>Recent</th>' : ''}</tr></thead><tbody>
-    ${st.map((r, i) => `<tr class="${r.key === S.uid ? 'me' : ''}"><td class="rank">${i + 1}</td><td>${esc(pname(r.key, T))}${r.fire ? ' <span class="fire" title="On a win streak: wins score double">🔥</span>' : ''}${isOff(r.key) ? ' <span class="small muted">in person</span>' : ''}${r.withdrawn ? ' <span class="small muted">withdrawn</span>' : ''}</td><td class="num"><b>${arena ? r.score : (r.score % 1 ? r.score.toFixed(1) : r.score)}</b></td><td class="num">${r.played}</td><td class="num">${arena ? r.tb : (Math.round(r.tb * 10) / 10)}</td>${arena ? `<td>${r.res.slice(-6).map(x => `<span class="res ${x}">${x}</span>`).join('')}</td>` : ''}</tr>`).join('')}
+  const fmt = x => x === .5 ? '½' : x % 1 ? (Math.floor(x) + '½') : String(x);
+  const nR = arena ? 0 : Math.max(T.round || 0, ...st.map(r => Math.max(0, ...Object.keys(r.byRound).map(Number), ...Object.keys(r.liveRound).map(Number))));
+  const totR = arena ? 0 : Math.max(nR, totalRounds(T) || 0);
+  // rank movement since the last completed round
+  let move = {};
+  if (!arena && gs && T.status === 'running' && nR >= 1) {
+    const doneBefore = gs.filter(g => g.round && g.round < nR);
+    const prev = standings({ ...T, byes: Object.fromEntries(Object.entries(T.byes || {}).map(([k, rs]) => [k, rs.filter(x => x < nR)])), round: nR - 1 }, doneBefore);
+    const pr = Object.fromEntries(prev.map((r, i) => [r.key, i + 1]));
+    st.forEach((r, i) => { if (nR > 1 && pr[r.key]) move[r.key] = pr[r.key] - (i + 1); });
+  }
+  const live = T.status === 'running';
+  const cell = (r, rn) => {
+    const x = r.byRound[rn], lv = r.liveRound[rn];
+    if (x && x.bye) return `<td class="rc"><span class="rpt bye" title="Bye${x.s ? ' (1 point)' : ''}">${x.s ? '1' : '–'}<small>bye</small></span></td>`;
+    if (x) { const cls = x.s === 1 ? 'W' : x.s === .5 ? 'D' : 'L'; return `<td class="rc"><span class="rpt ${cls}" title="${x.s === 1 ? 'Won' : x.s === .5 ? 'Drew' : 'Lost'} vs ${esc(pname(x.opp, T))} (${x.col === 'w' ? 'White' : 'Black'})">${fmt(x.s)}<small>${esc(pname(x.opp, T).slice(0, 8))}</small></span></td>`; }
+    if (lv) return `<td class="rc"><span class="rpt live" data-act="open-game" data-id="${esc(lv.id)}" title="Playing now vs ${esc(pname(lv.opp, T))}">●<small>${esc(pname(lv.opp, T).slice(0, 8))}</small></span></td>`;
+    return `<td class="rc"><span class="rpt none">${rn <= nR ? '' : '·'}</span></td>`;
+  };
+  const head = arena ? '' : Array.from({ length: totR }, (_, i) => `<th class="rc ${i + 1 === T.round && live ? 'cur' : ''}">R${i + 1}</th>`).join('');
+  const mv = k => { const d = move[k]; if (!d) return nR > 1 && live ? '<span class="mv0">–</span>' : ''; return d > 0 ? `<span class="mvup" title="Up ${d} since last round">▲${d}</span>` : `<span class="mvdn" title="Down ${-d} since last round">▼${-d}</span>`; };
+  return `<div class="tbl"><table class="std lb"><thead><tr><th>#</th><th class="pcol">Player</th>${head}<th class="num tot">${arena ? 'Points' : 'Total'}</th>${arena ? '' : '<th class="num">W-D-L</th>'}<th class="num">Played</th><th class="num">${tbName}</th>${arena ? '<th>Recent</th>' : ''}</tr></thead><tbody>
+    ${st.map((r, i) => `<tr class="${r.key === S.uid ? 'me' : ''} ${i === 0 && r.played ? 'lead' : ''}"><td class="rank">${i === 0 && r.played ? '👑' : i + 1}${arena ? '' : mv(r.key)}</td><td class="pcol">${esc(pname(r.key, T))}${Object.keys(r.liveRound).length ? ' <span class="livedot" title="Playing now"></span>' : ''}${r.fire ? ' <span class="fire" title="On a win streak: wins score double">🔥</span>' : ''}${r.withdrawn ? ' <span class="small muted">withdrawn</span>' : ''}</td>${arena ? '' : Array.from({ length: totR }, (_, j) => cell(r, j + 1)).join('')}<td class="num tot"><b>${arena ? r.score : fmt(r.score)}</b></td>${arena ? '' : `<td class="num">${r.w}-${r.d}-${r.l}</td>`}<td class="num">${r.played}</td><td class="num">${arena ? r.tb : (Math.round(r.tb * 10) / 10)}</td>${arena ? `<td>${r.res.slice(-6).map(x => `<span class="res ${x}">${x}</span>`).join('')}</td>` : ''}</tr>`).join('')}
   </tbody></table></div>`;
 }
 VIEWS.tour = {
@@ -3914,10 +4092,10 @@ VIEWS.tour = {
     }
     const playersBlock = T.status === 'scheduled'
       ? `<section class="card stack"><div class="spread"><h2>Players</h2><span class="pill">${keys.length} joined</span></div>
-          ${keys.length ? `<div class="list">${keys.map(k => `<div class="li"><span class="av" style="width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800">${esc(pname(k, T)[0].toUpperCase())}</span><div class="grow"><div class="t">${esc(pname(k, T))}${k === S.uid ? ' (you)' : ''}${k === T.host ? ' <span class="small muted">host</span>' : ''}</div><div class="small muted">${isOff(k) ? 'In-person player' : `${CAT_NAME[T.cat]} ${rating(k, T.cat)}`}</div></div>${isHost && k !== S.uid ? `<button class="btn sm" data-act="t-remove" data-k="${esc(k)}" aria-label="Remove player">Remove</button>` : ''}</div>`).join('')}</div>` : '<div class="empty">No one has joined yet. Share the link.</div>'}
+          ${keys.length ? `<div class="list">${keys.map(k => `<div class="li"><span class="av" style="width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800">${esc(pname(k, T)[0].toUpperCase())}</span><div class="grow"><div class="t">${esc(pname(k, T))}${k === S.uid ? ' (you)' : ''}${k === T.host ? ' <span class="small muted">host</span>' : ''}</div><div class="small muted">${isOff(k) ? '' : `${CAT_NAME[T.cat]} ${rating(k, T.cat)}`}</div></div>${isHost && k !== S.uid ? `<button class="btn sm" data-act="t-remove" data-k="${esc(k)}" aria-label="Remove player">Remove</button>` : ''}</div>`).join('')}</div>` : '<div class="empty">No one has joined yet. Share the link.</div>'}
           ${isHost ? `<div class="field"><label class="label" for="tp-q">Add a player</label><input id="tp-q" type="text" placeholder="Username, or a name and Enter" autocomplete="off" value="${esc(S.tpq || '')}"><div id="tp-sugg"></div></div>` : ''}
         </section>`
-      : `<section class="card stack"><h2>Standings</h2>${st.length ? standingsTable(T, st) : '<div class="empty">No players.</div>'}</section>`;
+      : `<section class="card stack"><div class="spread"><h2>${T.status === 'running' ? 'Live leaderboard' : 'Standings'}</h2>${T.status === 'running' ? '<span class="pill live">Live</span>' : ''}</div>${st.length ? standingsTable(T, st, gs) : '<div class="empty">No players.</div>'}${T.format !== 'arena' && st.length ? '<p class="small muted" style="margin:0">Each round shows the points earned (1 win, ½ draw, 0 loss) and the opponent. ● means the game is being played now.</p>' : ''}</section>`;
     return `<div class="stack">
       ${modeBanner()}
       <button class="btn sm" data-act="nav" data-v="tours" style="align-self:flex-start">← Tournaments</button>
@@ -3935,9 +4113,9 @@ VIEWS.tour = {
       ${T.status === 'scheduled' && !joined && !friendGate ? `<div class="banner info">When the countdown ends the tournament starts by itself and pairs the players who joined. Keep this page open to be taken to your board.</div>` : ''}
       ${T.status === 'scheduled' && joined ? `<div class="banner info">You're registered. Keep this page open: when the countdown ends you'll be taken straight to your first game.</div>` : ''}
       ${podium}
-      <div class="grid2"><div class="stack">${pairings}${playersBlock}</div>
+      <div class="grid2"><div class="stack">${pairings}${playersBlock}${T.status === 'scheduled' && T.format === 'rr' ? `<section class="card stack">${rrPreviewHTML(rrOrder(T), !!T.double, k => pname(k, T), { canEdit: isHost, shuffleAct: 't-rr-shuffle', doubleAct: 't-rr-double', pdfAct: 't-rr-pdf', note: isHost ? 'Shuffle as many times as you like before it starts.' : 'The host can still shuffle these before the start.' })}</section>` : ''}</div>
       <div class="stack">${T.status !== 'finished' && T.status !== 'cancelled' && (isHost || joined) ? sharePanel(T) : ''}
-        ${isHost && (T.status === 'scheduled' || T.status === 'running') ? `<section class="card stack"><h2>Host controls</h2><div class="row">${T.status === 'scheduled' ? `<button class="btn dark" data-act="t-startnow">Start now</button>` : ''}${T.status === 'running' && T.format === 'arena' ? `<button class="btn" data-act="t-endnow">End arena now</button>` : ''}<button class="btn danger" data-act="t-cancel">Cancel tournament</button></div><p class="small muted">${T.status === 'scheduled' ? 'Start now skips the countdown.' : 'In-person games need a result: use the result buttons next to each pairing.'}</p></section>` : ''}
+        ${isHost && (T.status === 'scheduled' || T.status === 'running') ? `<section class="card stack"><h2>Host controls</h2><div class="row">${T.status === 'scheduled' ? `<button class="btn dark" data-act="t-startnow">Start now</button>` : ''}${T.status === 'running' && T.format === 'arena' ? `<button class="btn" data-act="t-endnow">End arena now</button>` : ''}<button class="btn danger" data-act="t-cancel">Cancel tournament</button></div><p class="small muted">${T.status === 'scheduled' ? 'Start now skips the countdown.' : 'Games added by name need a result: use the result buttons next to each pairing.'}</p></section>` : ''}
       </div></div></div>`;
   },
   mount() {
@@ -3946,7 +4124,7 @@ VIEWS.tour = {
     const draw = () => {
       const v = q.value.trim().toLowerCase(); const box = $('#tp-sugg'); if (!v) { box.innerHTML = ''; return; }
       const hits = Object.values(S.profiles).filter(p => !(T.players[p.id] && !T.players[p.id].withdrawn) && (p.lower || '').includes(v)).slice(0, 5);
-      box.innerHTML = `<div class="sugg">${hits.map(p => `<button type="button" data-act="tp-add" data-k="${esc(p.id)}"><b>${esc(p.username)}</b><span class="small muted">Online player</span></button>`).join('')}<button type="button" data-act="tp-add-name"><span>Add “${esc(q.value.trim().slice(0, 30))}”</span><span class="small muted">In-person player</span></button></div>`;
+      box.innerHTML = `<div class="sugg">${hits.map(p => `<button type="button" data-act="tp-add" data-k="${esc(p.id)}"><b>${esc(p.username)}</b><span class="small muted">Online player</span></button>`).join('')}<button type="button" data-act="tp-add-name"><span>Add “${esc(q.value.trim().slice(0, 30))}”</span><span class="small muted">Name only</span></button></div>`;
     };
     q.addEventListener('input', () => { S.tpq = q.value; draw(); });
     q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const v = q.value.trim(); if (!v) return; const hit = Object.values(S.profiles).find(p => p.lower === v.toLowerCase()); tourAddPlayer(hit ? { key: hit.id } : { key: 'off-' + rid(6), name: v.slice(0, 30), off: true }); } });
@@ -4216,7 +4394,7 @@ VIEWS.game = {
     const c = chessFor(g); const turn = c.turn();
     let status = '';
     if (g.status === 'finished') status = resultBlock(g.result, g.reason, col);
-    else if (g.manual) status = `<div class="banner info">This is an in-person game. Play it on this device, or enter the result from the tournament page.</div>`;
+    else if (g.manual) status = `<div class="banner info">This game is played on one device. Play it here, or enter the result from the tournament page.</div>`;
     else if (g.ply < 2) status = `<div class="banner"><b id="fm-text">${turn === 'w' ? 'White' : 'Black'} to make a first move</b><div class="fmbar" style="margin-top:8px"><i id="fm-bar" style="width:100%"></i></div></div>`;
     else status = `<div class="banner info">${col ? (turn === col ? '<b>Your move.</b>' : 'Waiting for your opponent…') : `${turn === 'w' ? 'White' : 'Black'} to move.`}${c.in_check() ? ' <b>Check!</b>' : ''}</div>`;
     const oppCol = col === 'w' ? 'b' : 'w';
@@ -4725,7 +4903,7 @@ async function sendChallenge(to, tc) {
 
 
 /* ---------- Offline Mode + Clock64 ---------- */
-const OFFLINE_VIEWS = ['offline', 'clock', 'local'];
+const OFFLINE_VIEWS = ['offline', 'clock', 'local', 'planner'];
 try { if (!S.bots.length) S.bots = JSON.parse(localStorage.getItem('club64-bots-cache') || '[]') || []; } catch (e) {}
 function cacheBots() { try { localStorage.setItem('club64-bots-cache', JSON.stringify(S.bots.slice(0, 40))); } catch (e) {} }
 VIEWS.offline = {
@@ -4736,6 +4914,7 @@ VIEWS.offline = {
       <p class="muted" style="margin:0">Everything here works with no Wi-Fi and no data. Open Club 64 once with internet so your phone keeps a copy.</p>
       <div class="grid2">
         <section class="card stack"><div class="spread"><h2>⏱️ Clock64</h2></div><p class="small muted" style="margin:0">A real chess clock for over-the-board games: every time control, increment or delay.</p><button class="btn primary lg" data-act="nav" data-v="clock">Open Clock64</button></section>
+        <section class="card stack"><div class="spread"><h2>📋 Round robin planner</h2></div><p class="small muted" style="margin:0">Type player names, get the full schedule, shuffle it and download a PDF.</p><button class="btn primary lg" data-act="nav" data-v="planner">Open planner</button></section>
         <section class="card stack"><div class="spread"><h2>👥 Play on this device</h2><span class="pill mono">${fmtTC(S.tc[0], S.tc[1])}</span></div>${tcPicker(S.tc)}<button class="btn primary" data-act="practice">Start game</button></section>
       </div>
       <section class="card stack"><h2>🤖 Play the bots</h2>
@@ -5008,6 +5187,16 @@ const ACTIONS = {
   'cf-format': el => { S.draft.format = el.dataset.f; VIEWS.create.refresh(); },
   'cf-add': el => addDraftPlayer({ key: el.dataset.k }),
   'cf-add-name': () => { const v = S.draft.q.trim(); if (v) addDraftPlayer({ key: 'off-' + rid(6), name: v.slice(0, 30), off: true }); },
+  'pl-shuffle': () => { const P = planLoad(); P.order = shuffled(keepOrder(P.order, planParse(P.text))); planSave(); VIEWS.planner.refresh(); },
+  'pl-double': el => { const P = planLoad(); P.double = el.checked; planSave(); VIEWS.planner.refresh(); },
+  'pl-clear': () => { const P = planLoad(); P.text = ''; P.names = []; P.order = []; planSave(); const t = $('#pl-names'); if (t) { t.value = ''; t.focus(); } VIEWS.planner.refresh(); },
+  'pl-pdf': () => { const P = planLoad(); const keys = keepOrder(P.order, planParse(P.text)); downloadSchedulePdf({ title: (P.title || '').trim() || 'Round robin', keys, double: !!P.double, nameOf: k => k, sub: rrSub(keys, !!P.double) }); },
+  'cf-pdf': () => { const D = S.draft; const keys = keepOrder(D.order, draftKeys(D)); const nm = k => { if (k === S.uid) return S.me.username; const p = D.players.find(x => x.key === k); return p && p.off ? p.name : pname(k); }; downloadSchedulePdf({ title: (D.name || '').trim() || 'Round robin', keys, double: !!D.double, nameOf: nm, sub: rrSub(keys, !!D.double, fmtTC(D.tc[0], D.tc[1])) }); },
+  't-rr-pdf': () => { const T = S.tour; if (!T) return; const keys = rrOrder(T); downloadSchedulePdf({ title: T.name, keys, double: !!T.double, nameOf: k => pname(k, T), sub: rrSub(keys, !!T.double, fmtTC(T.base, T.inc)) }); },
+  'cf-shuffle': () => { const D = S.draft; D.order = shuffled(keepOrder(D.order, draftKeys(D))); VIEWS.create.refresh(); },
+  'cf-double': el => { S.draft.double = el.checked; VIEWS.create.refresh(); },
+  't-rr-shuffle': () => { const T = S.tour; if (!T || T.status !== 'scheduled') return; const order = shuffled(rrOrder(T)); T.order = order; render(); w(S.db.doc('tournaments/' + T.id).update({ order })).catch(() => toast("Couldn't save the new order.")); },
+  't-rr-double': el => { const T = S.tour; if (!T || T.status !== 'scheduled') return; const v = !!el.checked; T.double = v; render(); w(S.db.doc('tournaments/' + T.id).update({ double: v })).catch(() => {}); },
   'cf-rm': el => { S.draft.players.splice(+el.dataset.i, 1); VIEWS.create.refresh(); },
   practice: () => { S.local = newLocal(S.tc[0], S.tc[1]); S.flip = false; go('local'); },
   'challenge-sel': () => { const u = $('#play-friend').value; if (u) sendChallenge(u, S.tc); },
