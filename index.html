@@ -3360,7 +3360,9 @@ function rrSchedule(keys, double) {
 }
 function shuffled(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function keepOrder(order, keys) { const set = new Set(keys); const o = (order || []).filter(k => set.has(k)); for (const k of keys) if (!o.includes(k)) o.push(k); return o; }
-function customPairs(T) { return (T.custom || []).map(rd => rd.map(x => [x.w ?? null, x.b ?? null])); }
+const unwrapRounds = a => (a || []).map(rd => Array.isArray(rd) ? rd : ((rd && rd.g) || []));
+const wrapRounds = a => a.map(rd => ({ g: rd }));
+function customPairs(T) { return unwrapRounds(T.custom).map(rd => rd.map(x => [x.w ?? null, x.b ?? null])); }
 function rrOrder(T) { return keepOrder(T.order, seedOrder(T)); }
 function rrPreviewHTML(keys, double, nameOf, opts = {}) {
   const head = `<div class="spread"><h2>Pairings</h2><div class="row">${opts.canEdit ? `<button type="button" class="btn sm" data-act="${opts.shuffleAct}" ${keys.length < 3 ? 'disabled' : ''}>🔀 Shuffle</button>` : ''}${opts.editAct && keys.length >= 2 ? `<button type="button" class="btn sm" data-act="${opts.editAct}" title="Turn these pairings into text you can reorder">✏️ Edit as text</button>` : ''}${opts.pdfAct ? `<button type="button" class="btn sm primary" data-act="${opts.pdfAct}" ${keys.length < 2 ? 'disabled' : ''}>⬇ PDF</button>` : ''}</div></div>
@@ -3374,7 +3376,7 @@ function rrPreviewHTML(keys, double, nameOf, opts = {}) {
   return `${head}<p class="small muted" style="margin:0">${rounds.length} rounds · ${rounds.reduce((n, rd) => n + rd.filter(([a, b]) => a && b).length, 0)} games.${opts.note ? ' ' + opts.note : ''}</p><div class="rrlist">${body}</div>`;
 }
 const totalRounds = T => T.format === 'rr' ? (T.schedule || []).length : T.format === 'swiss' ? (T.totalRounds || 0) : 0;
-function rrRound(T, r) { const raw = (T.schedule || [])[r - 1] || []; return raw.map(x => Array.isArray(x) ? x : [x.w ?? null, x.b ?? null]); }
+function rrRound(T, r) { const raw = unwrapRounds(T.schedule)[r - 1] || []; return raw.map(x => Array.isArray(x) ? x : [x.w ?? null, x.b ?? null]); }
 function presentKeys() {
   if (!S.tRoom) return null;
   const set = new Set();
@@ -3426,13 +3428,13 @@ async function advance(T, gs) {
       const total = T.rounds > 0 ? Math.min(T.rounds, Math.max(1, keys.length - 1)) : swissTotal(keys.length);
       T.totalRounds = total; await startRound(T, gs, 1, { status: 'running', startedAt: t, totalRounds: total }); return;
     }
-    const sched = T.custom && T.custom.length ? T.custom.map(rd => rd.map(x => ({ w: x.w ?? null, b: x.b ?? null }))) : rrSchedule(rrOrder(T), !!T.double).map(rd => rd.map(([a, b]) => ({ w: a, b: b })));
+    const sched = T.custom && T.custom.length ? unwrapRounds(T.custom).map(rd => rd.map(x => ({ w: x.w ?? null, b: x.b ?? null }))) : rrSchedule(rrOrder(T), !!T.double).map(rd => rd.map(([a, b]) => ({ w: a, b: b })));
     if (T.external) {
-      T.schedule = sched;
+      T.schedule = wrapRounds(sched);
       for (let r = 1; r <= sched.length; r++) { let i = 0; for (const [a, b] of rrRound(T, r)) if (a && b) await createGame(`${T.id}-r${r}-${i++}`, { white: a, black: b, base: T.base, inc: T.inc, tid: T.id, round: r, external: true }); }
-      await tref.update({ status: 'running', startedAt: t, schedule: sched, round: sched.length, roundStartedAt: t }); return;
+      await tref.update({ status: 'running', startedAt: t, schedule: wrapRounds(sched), round: sched.length, roundStartedAt: t }); return;
     }
-    T.schedule = sched; await startRound(T, gs, 1, { status: 'running', startedAt: t, schedule: sched }); return;
+    T.schedule = wrapRounds(sched); await startRound(T, gs, 1, { status: 'running', startedAt: t, schedule: wrapRounds(sched) }); return;
   }
   if (T.status !== 'running') return;
   if (T.format === 'arena') {
@@ -3873,7 +3875,7 @@ VIEWS.create = {
       <label class="row extopt"><input type="checkbox" data-act="cf-ext" ${D.external ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--accent)"> <span><b>Games are played outside Club 64</b> (e.g. chess.com)<br><span class="small muted">Only you enter the results. Anyone with the link can view the pairings, scores and leaderboard, without an account.</span></span></label>`;
     { const ext = D.format === 'rr' && !!D.external; const tcs = $('#cf-tc'); if (tcs) tcs.closest('section').hidden = ext; const op = $('#cf-open'); if (op) { op.closest('label').hidden = ext; const nx = op.closest('label').nextElementSibling; if (nx && nx.tagName === 'P') nx.hidden = ext; } const pl = $('#cf-playing'); if (pl) pl.closest('label').hidden = ext; const hint = $('#cf-q') && $('#cf-q').closest('.field').nextElementSibling; if (hint) hint.textContent = D.format === 'rr' && D.mode === 'custom' ? 'The players are taken from your schedule. To add or remove someone, edit the schedule.' : ext ? 'Type each player\'s name and press Enter. Players don\'t need a Club 64 account.' : 'Usernames play online. A typed name has no account: you play their games on one device or enter the result.'; }
     const cc = $('#cf-custom'); const custom = D.format === 'rr' && D.mode === 'custom';
-    if (cc) { cc.hidden = D.format !== 'rr'; if (D.format === 'rr' && !cc.dataset.built) { cc.dataset.built = '1'; cc.innerHTML = `<h2>How to make the pairings</h2><div id="cf-modeseg"></div><div id="cf-cwrap" class="stack"><div class="field"><label class="label" for="cf-sched">Your schedule</label><textarea id="cf-sched" rows="12" class="copyta" style="font-family:var(--f-mono);font-size:.95rem" placeholder="${esc(SCHED_EXAMPLE)}">${esc(D.sched || '')}</textarea></div><div class="row"><button type="button" class="btn sm" data-act="cf-import">📄 Import PDF</button><span class="small muted">or a .txt file. You can edit it after importing.</span></div><p class="small muted" style="margin:0">Write <b>Round 1</b>, then one game per line as <b>White - Black</b>. Start each round with its own "Round" line. The players are taken from your schedule.</p><div id="cf-notes" class="stack" style="gap:6px"></div></div>`; $('#cf-sched').addEventListener('input', e => { D.sched = e.target.value; syncCustomPlayers(D); VIEWS.create.refresh(); }); } const ms = $('#cf-modeseg'); if (ms) ms.innerHTML = modeSeg(D.mode, 'cf-mode'); const cw = $('#cf-cwrap'); if (cw) cw.hidden = !custom; if (custom) { const ps = parseSchedule(D.sched); $('#cf-notes').innerHTML = schedNotes(ps); } }
+    if (cc) { cc.hidden = D.format !== 'rr'; if (D.format === 'rr' && !cc.dataset.built) { cc.dataset.built = '1'; cc.innerHTML = `<h2>How to make the pairings</h2><div id="cf-modeseg"></div><div id="cf-cwrap" class="stack"><div class="field"><label class="label" for="cf-sched">Your schedule</label><textarea id="cf-sched" rows="12" class="copyta" style="font-family:var(--f-mono);font-size:.95rem" placeholder="${esc(SCHED_EXAMPLE)}">${esc(D.sched || '')}</textarea></div><div class="row"><button type="button" class="btn sm" data-act="cf-import">📄 Import PDF</button><span class="small muted">or a .txt file. You can edit it after importing.</span></div><p class="small muted" style="margin:0">Write <b>Round 1</b>, then one game per line as <b>White - Black</b>. Start each round with its own "Round" line. The players are taken from your schedule.</p><div id="cf-notes" class="stack" style="gap:6px"></div></div>`; $('#cf-sched').addEventListener('input', e => { D.sched = e.target.value; syncCustomPlayers(D); VIEWS.create.refresh(); }); $('#cf-sched').addEventListener('paste', e => setTimeout(() => { const ta = e.target, v = bestSchedule(ta.value); if (v !== ta.value) { ta.value = v; D.sched = v; syncCustomPlayers(D); VIEWS.create.refresh(); toast('Tidied up your pasted schedule. Check the preview.'); } }, 0)); } const ms = $('#cf-modeseg'); if (ms) ms.innerHTML = modeSeg(D.mode, 'cf-mode'); const cw = $('#cf-cwrap'); if (cw) cw.hidden = !custom; if (custom) { const ps = parseSchedule(D.sched); $('#cf-notes').innerHTML = schedNotes(ps); } }
     { const addF = $('#cf-q') && $('#cf-q').closest('.field'); if (addF) addF.hidden = custom; }
     const rp = $('#cf-rrprev'); if (rp && custom) { rp.hidden = false; const ps = parseSchedule(D.sched); const nm = customNameMap(D); rp.innerHTML = ps.rounds.length ? rrPreviewHTML(ps.names, false, x => x, { rounds: ps.rounds, pdfAct: 'cf-pdf' }) : '<h2>Preview</h2><div class="empty small">Type your schedule and the preview appears here.</div>'; }
     else if (rp) { rp.hidden = D.format !== 'rr'; if (D.format === 'rr') { const dk = draftKeys(D); D.order = keepOrder(D.order, dk); rp.innerHTML = rrPreviewHTML(D.order, D.double, k => k === S.uid ? S.me.username : (D.players.find(p => p.key === k) || {}).off ? D.players.find(p => p.key === k).name : pname(k), { canEdit: true, shuffleAct: 'cf-shuffle', doubleAct: 'cf-double', pdfAct: 'cf-pdf', editAct: 'cf-edit', note: 'Players who join later are added at the end.' }); } }
@@ -4031,13 +4033,36 @@ async function pdfLines(buf) {
   }
   return out;
 }
+// Text where line breaks were lost, e.g. "Round 1 Board White Black 1 2 Mesk Mahmoud 7 Omar Islam ... Bye 1 Omar Rashad Round 2 ..."
+function flatToSchedule(text) {
+  const t = String(text || '').replace(/\s+/g, ' ');
+  const parts = t.split(/\b(?:round|rnd|rd|الجولة|جولة|الدور)\s*[#.]?\s*(\d+)\s*[:.\-]?/i);
+  if (parts.length < 3) return '';
+  const out = [];
+  for (let i = 1; i < parts.length; i += 2) {
+    let seg = parts[i + 1] || '';
+    seg = seg.replace(/\b(?:board|table|white|black|result|results|score|no\.?)\b|أبيض|ابيض|أسود|اسود|النتيجة|طاولة/gi, ' ').replace(/\b[01½](?:\s*[-–]\s*[01½])\b|1\/2\s*-\s*1\/2/g, ' ').replace(/\s+(?:vs\.?|v|x|ضد)\s+|\s[-–—:|]\s/gi, ' | ').replace(/\bbye\b|استراحة/gi, m => ` | ${m} | `);
+    const toks = seg.match(/\bbye\b|استراحة|[A-Za-z\u00C0-\u024F\u0600-\u06FF][A-Za-z\u00C0-\u024F\u0600-\u06FF'’.\- ]*[A-Za-z\u00C0-\u024F\u0600-\u06FF.]|[A-Za-z\u0600-\u06FF]/gi) || [];
+    const names = []; let byeNext = false;
+    for (let tk of toks) { tk = tk.trim(); if (!tk) continue; if (/^bye$|^استراحة$/i.test(tk)) { byeNext = true; continue; } if (byeNext) { byeNext = false; continue; } names.push(tk); }
+    if (names.length < 2) continue;
+    out.push(`Round ${parts[i]}`); for (let j = 0; j + 1 < names.length; j += 2) out.push(`${names[j]} - ${names[j + 1]}`); out.push('');
+  }
+  return out.join('\n').trim();
+}
+function bestSchedule(text) {
+  const a = parseSchedule(text); const bad = ps => ps.errors.length + ps.names.filter(n => /^\d/.test(n)).length * 2 + (ps.rounds.length ? 0 : 5);
+  if (!bad(a)) return text;
+  const f = flatToSchedule(text); if (!f) return text; const b = parseSchedule(f);
+  return bad(b) < bad(a) ? f : text;
+}
 function linesToSchedule(lines) {
   const out = []; const junk = /^(?:\d+[.)]?|board\s*\d*|b\d+|table\s*\d*|[01½]\s*[-–—:]\s*[01½]|1\/2\s*-\s*1\/2|[-–—:|]+|vs\.?|v\.?|x|○|●|◯|⚪|⚫|white|black|result|results?|score|w|b|\(?[wb]\)?|[()\[\]]|ضد|أبيض|ابيض|أسود|اسود|النتيجة)$/i;
   for (const raw of lines) {
     const l = raw.replace(/[○●◯]/g, '\t').trim(); if (!l) { out.push(''); continue; }
     const head = l.match(/^(?:round|rnd|rd|r|الجولة|جولة|الدور|week)\s*[#.]?\s*(\d+)\b/i); if (head && l.replace(head[0], '').replace(/[\t:.\-–]/g, '').trim().length < 3) { out.push(`Round ${head[1]}`); continue; }
     if (/\b(has a bye|sit out|bye)\b|استراحة/i.test(l)) continue;
-    const cells = l.split(/\t+/).map(x => x.trim()).filter(x => x && !junk.test(x));
+    const cells = l.split(/\t+/).map(x => x.trim()).filter(x => x && !junk.test(x)).map(x => x.replace(/^\d+\s+(?=\D)/, '').trim());
     if (cells.length === 2) { out.push(`${cells[0]} - ${cells[1]}`); continue; }
     if (cells.length === 1 && splitGame(cells[0].replace(/^\s*\d+[.)]\s*/, ''))) { out.push(cells[0]); continue; }
   }
@@ -4047,11 +4072,12 @@ async function importScheduleFile(file) {
   if (!file) return null;
   if (file.size > 25 * 1024 * 1024) { toast('That file is too big.'); return null; }
   const buf = await file.arrayBuffer();
-  if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') return linesToSchedule(new TextDecoder().decode(buf).split(/\r?\n/)) || new TextDecoder().decode(buf);
+  if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { const raw = new TextDecoder().decode(buf); return bestSchedule(raw); }
   const tail = new TextDecoder('latin1').decode(new Uint8Array(buf).slice(-200000)); const m = tail.match(/%CLUB64:([A-Za-z0-9+/=]+)/);
   if (m) { try { return decodeURIComponent(escape(atob(m[1]))); } catch (e) {} }
   let lines; try { lines = await pdfLines(buf); } catch (e) { toast(navigator.onLine === false ? 'Reading a PDF needs internet the first time.' : "Couldn't read that PDF."); return null; }
-  const txt = linesToSchedule(lines);
+  let txt = linesToSchedule(lines); const flat = flatToSchedule(lines.join(' '));
+  if (flat && (!txt || parseSchedule(flat).rounds.length > parseSchedule(txt).rounds.length || parseSchedule(txt).errors.length)) txt = flat;
   if (!txt) { toast(lines.join('').trim() ? "Couldn't find any games in that PDF. Type the schedule instead." : 'That PDF has no readable text (it may be a scan or photo). Type the schedule instead.'); return null; }
   return txt;
 }
@@ -4096,6 +4122,7 @@ VIEWS.planner = {
     $('#pl-title').addEventListener('input', e => { P.title = e.target.value; planSave(); });
     $('#pl-names').addEventListener('input', e => { P.text = e.target.value; planSave(); VIEWS.planner.refresh(); });
     $('#pl-sched').addEventListener('input', e => { P.sched = e.target.value; planSave(); VIEWS.planner.refresh(); });
+    $('#pl-sched').addEventListener('paste', e => setTimeout(() => { const ta = e.target, v = bestSchedule(ta.value); if (v !== ta.value) { ta.value = v; P.sched = v; planSave(); VIEWS.planner.refresh(); toast('Tidied up your pasted schedule. Check the preview.'); } }, 0));
     VIEWS.planner.refresh();
   },
   refresh() {
@@ -4150,7 +4177,7 @@ async function createTournament() {
   const players = {};
   if (D.playing) players[S.uid] = { joinedAt: t };
   for (const p of D.players) players[p.key] = p.off ? { name: p.name, off: true, joinedAt: t } : { joinedAt: t };
-  const T = { name: D.name.trim().slice(0, 60), format: D.format, base: D.tc[0], inc: D.tc[1], cat: tcCat(D.tc[0], D.tc[1]), startAt: Math.max(startAt, t), tz: D.tz, host: S.uid, createdAt: t, duration: D.duration, rounds: D.rounds, double: D.double, ...(D.format === 'rr' && D.external ? { external: true, public: true } : {}), ...(custom ? { custom: customRoundsKeys(D), double: false } : {}), ...(D.format === 'rr' && D.order ? { order: keepOrder(D.order, draftKeys(D)) } : {}), openJoin: D.format === 'rr' && D.external ? false : !D.friendsOnly, joinRule: D.format === 'rr' && D.external ? 'host' : D.friendsOnly && S.mode === 'online' ? 'friends' : 'link', status: 'scheduled', round: 0, players, byes: {} };
+  const T = { name: D.name.trim().slice(0, 60), format: D.format, base: D.tc[0], inc: D.tc[1], cat: tcCat(D.tc[0], D.tc[1]), startAt: Math.max(startAt, t), tz: D.tz, host: S.uid, createdAt: t, duration: D.duration, rounds: D.rounds, double: D.double, ...(D.format === 'rr' && D.external ? { external: true, public: true } : {}), ...(custom ? { custom: wrapRounds(customRoundsKeys(D)), double: false } : {}), ...(D.format === 'rr' && D.order ? { order: keepOrder(D.order, draftKeys(D)) } : {}), openJoin: D.format === 'rr' && D.external ? false : !D.friendsOnly, joinRule: D.format === 'rr' && D.external ? 'host' : D.friendsOnly && S.mode === 'online' ? 'friends' : 'link', status: 'scheduled', round: 0, players, byes: {} };
   try {
     await w(S.db.doc('tournaments/' + id).set(T));
     for (const p of D.players) if (!p.off) S.db.collection('invites').add({ kind: 'tournament', from: S.uid, to: p.key, tid: id, status: 'pending', createdAt: t }).catch(() => {});
@@ -5281,7 +5308,7 @@ VIEWS.settings = {
     const u = $('#un-form'); if (u) u.addEventListener('submit', async e => { e.preventDefault(); const btn = u.querySelector('button'); btn.disabled = true; const msg = await changeUsername($('#un-new').value); if (!msg) S.unDraft = null; btn.disabled = false; const er = $('#un-err'); if (er) er.textContent = msg || ''; });
   },
 };
-const APP_VERSION = 31;
+const APP_VERSION = 33;
 const ANN_DEFAULT = '🎉 New in Club 64: 📴 Offline Mode and ⏱️ Clock64! Play bots with no internet and use a real chess clock over the board. Open the app to try them.';
 const ANN_TITLE = '♟️ Club 64 Just Got Updated';
 const WHATS_NEW = { v: 19, title: '🎉 Club 64 just got updated!', items: ['⚙️ New Settings page: tap the gear at the top.', '🖼️ Add a profile picture.', '✏️ Change your username.', '♟️ Turn premoves and move sounds on or off.'] };
@@ -5383,7 +5410,7 @@ const ACTIONS = {
   'pl-edit': () => { const P = planLoad(); const keys = keepOrder(P.order, planParse(P.text)); P.sched = scheduleText(rrSchedule(keys, !!P.double), k => k); P.mode = 'custom'; planSave(); const t = $('#pl-sched'); if (t) t.value = P.sched; VIEWS.planner.sync(); },
   'pl-pdf': () => { const P = planLoad(); if (P.mode === 'custom') { const ps = parseSchedule(P.sched); if (ps.errors.length) { toast('Fix the highlighted lines first.'); return; } downloadSchedulePdf({ title: (P.title || '').trim() || 'Round robin', keys: ps.names, nameOf: k => k, rounds: ps.rounds, sub: rrSub(ps.names, false, '', ps.rounds) }); return; } const keys = keepOrder(P.order, planParse(P.text)); downloadSchedulePdf({ title: (P.title || '').trim() || 'Round robin', keys, double: !!P.double, nameOf: k => k, sub: rrSub(keys, !!P.double) }); },
   'cf-pdf': () => { const D = S.draft; if (D.mode === 'custom') { const ps = parseSchedule(D.sched); if (ps.errors.length) { toast('Fix the highlighted lines first.'); return; } downloadSchedulePdf({ title: (D.name || '').trim() || 'Round robin', keys: ps.names, nameOf: x => x, rounds: ps.rounds, sub: rrSub(ps.names, false, D.external ? 'played on chess.com' : fmtTC(D.tc[0], D.tc[1]), ps.rounds) }); return; } const keys = keepOrder(D.order, draftKeys(D)); const nm = k => { if (k === S.uid) return S.me.username; const p = D.players.find(x => x.key === k); return p && p.off ? p.name : pname(k); }; downloadSchedulePdf({ title: (D.name || '').trim() || 'Round robin', keys, double: !!D.double, nameOf: nm, sub: rrSub(keys, !!D.double, fmtTC(D.tc[0], D.tc[1])) }); },
-  't-rr-pdf': () => { const T = S.tour; if (!T) return; const keys = rrOrder(T); const given = T.custom ? customPairs(T) : (T.schedule ? T.schedule.map(rd => rd.map(x => Array.isArray(x) ? x : [x.w ?? null, x.b ?? null])) : undefined); downloadSchedulePdf({ title: T.name, keys, double: !!T.double, nameOf: k => pname(k, T), rounds: given, sub: rrSub(keys, !!T.double, T.external ? 'played on chess.com' : fmtTC(T.base, T.inc), given) }); },
+  't-rr-pdf': () => { const T = S.tour; if (!T) return; const keys = rrOrder(T); const given = T.custom ? customPairs(T) : (T.schedule ? unwrapRounds(T.schedule).map(rd => rd.map(x => Array.isArray(x) ? x : [x.w ?? null, x.b ?? null])) : undefined); downloadSchedulePdf({ title: T.name, keys, double: !!T.double, nameOf: k => pname(k, T), rounds: given, sub: rrSub(keys, !!T.double, T.external ? 'played on chess.com' : fmtTC(T.base, T.inc), given) }); },
   'cf-ext': el => { S.draft.external = el.checked; if (el.checked) S.draft.playing = false; const pl = $('#cf-playing'); if (pl) pl.checked = S.draft.playing; VIEWS.create.refresh(); },
   'pub-login': () => { S.pubLogin = true; render(); },
   'cf-mode': el => { const D = S.draft; D.mode = el.dataset.m; if (D.mode === 'custom') { D.playing = false; const pl = $('#cf-playing'); if (pl) pl.checked = false; if (D.sched) syncCustomPlayers(D); } VIEWS.create.refresh(); },
