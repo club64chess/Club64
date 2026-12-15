@@ -187,6 +187,7 @@ table.lb td.tot{font-size:1.05rem}table.lb tr.lead td{font-weight:600}
 .rpt .ffm{position:absolute;margin:0;transform:translate(14px,-12px)}.rpt{position:relative}
 .rpager{flex-wrap:wrap;gap:6px}.extopt{flex-wrap:nowrap;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-top:6px}.extopt input{margin-top:3px}
 .pubbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.seg.two>button{flex:1 1 220px}.banner.small{font-size:.85rem;padding:8px 12px}.banner.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}.banner.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
 .prebar{display:flex;justify-content:center;gap:8px;margin-top:8px}.prebar .precancel{margin:0}.precancel.undo{color:var(--ink)}.precancel{display:block;margin:8px auto 0;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--bad);font-weight:700;font-size:.85rem;cursor:pointer}
 .sq.sel::before{content:"";position:absolute;inset:0;background:var(--sq-sel)}
 .sq.chk{background:radial-gradient(circle,var(--sq-check) 0%,rgba(225,40,40,.4) 45%,transparent 75%),var(--sq-light)}
@@ -2331,6 +2332,7 @@ const AR = {
   'Games are played outside Club 64': 'الماتشات بتتلعب برا Club 64', 'Played on chess.com': 'بيتلعب على chess.com', 'Forfeit': 'انسحاب', 'Change': 'غيّر', 'All results in': 'كل النتايج اتسجلت', 'Results entered': 'النتايج المتسجلة', 'Log in': 'تسجيل الدخول',
   "You're viewing as a guest. Results are entered by the host.": 'إنت بتتفرج كضيف. المنظم بس اللي بيسجل النتايج.', "This tournament isn't public": 'البطولة دي مش عامة',
   'Each round shows the points earned (1 win, ½ draw, 0 loss) and the opponent. F means a forfeit.': 'كل جولة بتوضح النقط (1 فوز، ½ تعادل، 0 خسارة) واسم المنافس. F معناها انسحاب.',
+  'Generate for me': 'اعملها إنت', 'Type my own schedule': 'هكتب التقسيمة بنفسي', 'Shuffle until you like it': 'لخبطها لحد ما تعجبك', 'Matches in the exact order you want': 'الماتشات بالترتيب اللي إنت عايزه', 'Your schedule': 'تقسيمتك', '✏️ Edit as text': '✏️ عدّلها كنص', 'Preview': 'معاينة', '📄 Import PDF': '📄 ارفع PDF', 'How to make the pairings': 'طريقة عمل التقسيمة',
   'Pairings': 'التقسيمة', '🔀 Shuffle': '🔀 لخبط الترتيب', 'Second half · colours reversed': 'الدور التاني · الألوان بالعكس', 'vs': 'ضد',
   'Add at least two players to see the pairings.': 'ضيف لاعبين اتنين على الأقل عشان تشوف التقسيمة.',
   'Add the players below. The pairings are generated for you, and you can shuffle them or make it a double round robin.': 'ضيف اللاعبين تحت. التقسيمة بتتعمل لوحدها، وتقدر تلخبطها أو تخليه دوري مزدوج.',
@@ -3358,15 +3360,16 @@ function rrSchedule(keys, double) {
 }
 function shuffled(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function keepOrder(order, keys) { const set = new Set(keys); const o = (order || []).filter(k => set.has(k)); for (const k of keys) if (!o.includes(k)) o.push(k); return o; }
+function customPairs(T) { return (T.custom || []).map(rd => rd.map(x => [x.w ?? null, x.b ?? null])); }
 function rrOrder(T) { return keepOrder(T.order, seedOrder(T)); }
 function rrPreviewHTML(keys, double, nameOf, opts = {}) {
-  const head = `<div class="spread"><h2>Pairings</h2><div class="row">${opts.canEdit ? `<button type="button" class="btn sm" data-act="${opts.shuffleAct}" ${keys.length < 3 ? 'disabled' : ''}>🔀 Shuffle</button>` : ''}${opts.pdfAct ? `<button type="button" class="btn sm primary" data-act="${opts.pdfAct}" ${keys.length < 2 ? 'disabled' : ''}>⬇ PDF</button>` : ''}</div></div>
+  const head = `<div class="spread"><h2>Pairings</h2><div class="row">${opts.canEdit ? `<button type="button" class="btn sm" data-act="${opts.shuffleAct}" ${keys.length < 3 ? 'disabled' : ''}>🔀 Shuffle</button>` : ''}${opts.editAct && keys.length >= 2 ? `<button type="button" class="btn sm" data-act="${opts.editAct}" title="Turn these pairings into text you can reorder">✏️ Edit as text</button>` : ''}${opts.pdfAct ? `<button type="button" class="btn sm primary" data-act="${opts.pdfAct}" ${keys.length < 2 ? 'disabled' : ''}>⬇ PDF</button>` : ''}</div></div>
     ${opts.canEdit ? `<label class="row"><input type="checkbox" data-act="${opts.doubleAct}" ${double ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--accent)"> Double round robin (play everyone twice, once with each colour)</label>` : ''}`;
   if (keys.length < 2) return `${head}<div class="empty small">Add at least two players to see the pairings.</div>`;
-  const rounds = rrSchedule(keys, double); const half = rounds.length / (double ? 2 : 1);
+  const rounds = opts.rounds || rrSchedule(keys, double); if (opts.rounds) double = false; const half = rounds.length / (double ? 2 : 1);
   const body = rounds.map((rd, i) => {
-    const games = rd.filter(([a, b]) => a && b), bye = rd.find(([a, b]) => !a || !b);
-    return `${double && i === half ? '<div class="label" style="margin-top:6px">Second half · colours reversed</div>' : ''}<div class="rrp"><span class="rrn">Round ${i + 1}</span><div class="pairs">${games.map(([a, b]) => `<div class="pair"><span class="w"><span class="sq-dot w"></span>${esc(nameOf(a))}</span><span class="sc">vs</span><span class="b">${esc(nameOf(b))}<span class="sq-dot b" style="margin-left:6px"></span></span><span></span></div>`).join('')}</div>${bye ? `<div class="small muted">${esc(nameOf(bye[0] || bye[1]))} has a bye this round.</div>` : ''}</div>`;
+    const games = rd.filter(([a, b]) => a && b), byes = rd.filter(([a, b]) => !a || !b).map(([a, b]) => a || b);
+    return `${double && i === half ? '<div class="label" style="margin-top:6px">Second half · colours reversed</div>' : ''}<div class="rrp"><span class="rrn">Round ${i + 1}</span><div class="pairs">${games.map(([a, b]) => `<div class="pair"><span class="w"><span class="sq-dot w"></span>${esc(nameOf(a))}</span><span class="sc">vs</span><span class="b">${esc(nameOf(b))}<span class="sq-dot b" style="margin-left:6px"></span></span><span></span></div>`).join('')}</div>${byes.length ? `<div class="small muted">${esc(byes.map(nameOf).join(', '))} ${byes.length === 1 ? 'has a bye' : 'sit out'} this round.</div>` : ''}</div>`;
   }).join('');
   return `${head}<p class="small muted" style="margin:0">${rounds.length} rounds · ${rounds.reduce((n, rd) => n + rd.filter(([a, b]) => a && b).length, 0)} games.${opts.note ? ' ' + opts.note : ''}</p><div class="rrlist">${body}</div>`;
 }
@@ -3423,7 +3426,7 @@ async function advance(T, gs) {
       const total = T.rounds > 0 ? Math.min(T.rounds, Math.max(1, keys.length - 1)) : swissTotal(keys.length);
       T.totalRounds = total; await startRound(T, gs, 1, { status: 'running', startedAt: t, totalRounds: total }); return;
     }
-    const sched = rrSchedule(rrOrder(T), !!T.double).map(rd => rd.map(([a, b]) => ({ w: a, b: b })));
+    const sched = T.custom && T.custom.length ? T.custom.map(rd => rd.map(x => ({ w: x.w ?? null, b: x.b ?? null }))) : rrSchedule(rrOrder(T), !!T.double).map(rd => rd.map(([a, b]) => ({ w: a, b: b })));
     if (T.external) {
       T.schedule = sched;
       for (let r = 1; r <= sched.length; r++) { let i = 0; for (const [a, b] of rrRound(T, r)) if (a && b) await createGame(`${T.id}-r${r}-${i++}`, { white: a, black: b, base: T.base, inc: T.inc, tid: T.id, round: r, external: true }); }
@@ -3833,6 +3836,7 @@ VIEWS.create = {
       <section class="card stack"><div class="field"><label class="label" for="cf-name">Tournament name</label><input id="cf-name" type="text" maxlength="60" placeholder="e.g. Friday Night Blitz" value="${esc(D.name)}" required></div></section>
       <section class="card stack"><h2>Format</h2><div class="seg" id="cf-format">${Object.entries(FORMAT).map(([k, f]) => `<button type="button" data-act="cf-format" data-f="${k}" aria-pressed="${D.format === k}"><b>${f.name}</b><span>${f.blurb}</span></button>`).join('')}</div>
         <div id="cf-fmtopts"></div></section>
+      <section class="card stack" id="cf-custom" hidden></section>
       <section class="card stack" id="cf-rrprev" hidden></section>
       <section class="card stack"><div class="spread"><h2>Time control</h2><span class="pill mono" id="cf-tclabel">${fmtTC(D.tc[0], D.tc[1])}</span></div><div id="cf-tc">${tcPicker(D.tc, 'cftc')}</div></section>
       <section class="card stack"><h2>Start time</h2>
@@ -3867,8 +3871,12 @@ VIEWS.create = {
     else if (D.format === 'swiss') fo.innerHTML = `<div class="field" style="max-width:260px"><label class="label" for="cf-rounds">Rounds</label><select id="cf-rounds"><option value="0" ${!D.rounds ? 'selected' : ''}>Automatic (based on players)</option>${[3, 4, 5, 6, 7, 8, 9, 11].map(n => `<option value="${n}" ${D.rounds === n ? 'selected' : ''}>${n} rounds</option>`).join('')}</select></div>`;
     else fo.innerHTML = `<p class="small muted" style="margin:0">Add the players below. The pairings are generated for you, and you can shuffle them or make it a double round robin.</p>
       <label class="row extopt"><input type="checkbox" data-act="cf-ext" ${D.external ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--accent)"> <span><b>Games are played outside Club 64</b> (e.g. chess.com)<br><span class="small muted">Only you enter the results. Anyone with the link can view the pairings, scores and leaderboard, without an account.</span></span></label>`;
-    { const ext = D.format === 'rr' && !!D.external; const tcs = $('#cf-tc'); if (tcs) tcs.closest('section').hidden = ext; const op = $('#cf-open'); if (op) { op.closest('label').hidden = ext; const nx = op.closest('label').nextElementSibling; if (nx && nx.tagName === 'P') nx.hidden = ext; } const pl = $('#cf-playing'); if (pl) pl.closest('label').hidden = ext; const hint = $('#cf-q') && $('#cf-q').closest('.field').nextElementSibling; if (hint) hint.textContent = ext ? 'Type each player\'s name and press Enter. Players don\'t need a Club 64 account.' : 'Usernames play online. A typed name has no account: you play their games on one device or enter the result.'; }
-    const rp = $('#cf-rrprev'); if (rp) { rp.hidden = D.format !== 'rr'; if (D.format === 'rr') { const dk = draftKeys(D); D.order = keepOrder(D.order, dk); rp.innerHTML = rrPreviewHTML(D.order, D.double, k => k === S.uid ? S.me.username : (D.players.find(p => p.key === k) || {}).off ? D.players.find(p => p.key === k).name : pname(k), { canEdit: true, shuffleAct: 'cf-shuffle', doubleAct: 'cf-double', pdfAct: 'cf-pdf', note: 'Players who join later are added at the end.' }); } }
+    { const ext = D.format === 'rr' && !!D.external; const tcs = $('#cf-tc'); if (tcs) tcs.closest('section').hidden = ext; const op = $('#cf-open'); if (op) { op.closest('label').hidden = ext; const nx = op.closest('label').nextElementSibling; if (nx && nx.tagName === 'P') nx.hidden = ext; } const pl = $('#cf-playing'); if (pl) pl.closest('label').hidden = ext; const hint = $('#cf-q') && $('#cf-q').closest('.field').nextElementSibling; if (hint) hint.textContent = D.format === 'rr' && D.mode === 'custom' ? 'The players are taken from your schedule. To add or remove someone, edit the schedule.' : ext ? 'Type each player\'s name and press Enter. Players don\'t need a Club 64 account.' : 'Usernames play online. A typed name has no account: you play their games on one device or enter the result.'; }
+    const cc = $('#cf-custom'); const custom = D.format === 'rr' && D.mode === 'custom';
+    if (cc) { cc.hidden = D.format !== 'rr'; if (D.format === 'rr' && !cc.dataset.built) { cc.dataset.built = '1'; cc.innerHTML = `<h2>How to make the pairings</h2><div id="cf-modeseg"></div><div id="cf-cwrap" class="stack"><div class="field"><label class="label" for="cf-sched">Your schedule</label><textarea id="cf-sched" rows="12" class="copyta" style="font-family:var(--f-mono);font-size:.95rem" placeholder="${esc(SCHED_EXAMPLE)}">${esc(D.sched || '')}</textarea></div><div class="row"><button type="button" class="btn sm" data-act="cf-import">📄 Import PDF</button><span class="small muted">or a .txt file. You can edit it after importing.</span></div><p class="small muted" style="margin:0">Write <b>Round 1</b>, then one game per line as <b>White - Black</b>. Start each round with its own "Round" line. The players are taken from your schedule.</p><div id="cf-notes" class="stack" style="gap:6px"></div></div>`; $('#cf-sched').addEventListener('input', e => { D.sched = e.target.value; syncCustomPlayers(D); VIEWS.create.refresh(); }); } const ms = $('#cf-modeseg'); if (ms) ms.innerHTML = modeSeg(D.mode, 'cf-mode'); const cw = $('#cf-cwrap'); if (cw) cw.hidden = !custom; if (custom) { const ps = parseSchedule(D.sched); $('#cf-notes').innerHTML = schedNotes(ps); } }
+    { const addF = $('#cf-q') && $('#cf-q').closest('.field'); if (addF) addF.hidden = custom; }
+    const rp = $('#cf-rrprev'); if (rp && custom) { rp.hidden = false; const ps = parseSchedule(D.sched); const nm = customNameMap(D); rp.innerHTML = ps.rounds.length ? rrPreviewHTML(ps.names, false, x => x, { rounds: ps.rounds, pdfAct: 'cf-pdf' }) : '<h2>Preview</h2><div class="empty small">Type your schedule and the preview appears here.</div>'; }
+    else if (rp) { rp.hidden = D.format !== 'rr'; if (D.format === 'rr') { const dk = draftKeys(D); D.order = keepOrder(D.order, dk); rp.innerHTML = rrPreviewHTML(D.order, D.double, k => k === S.uid ? S.me.username : (D.players.find(p => p.key === k) || {}).off ? D.players.find(p => p.key === k).name : pname(k), { canEdit: true, shuffleAct: 'cf-shuffle', doubleAct: 'cf-double', pdfAct: 'cf-pdf', editAct: 'cf-edit', note: 'Players who join later are added at the end.' }); } }
     const dur = $('#cf-dur'); if (dur) dur.onchange = () => { D.duration = +dur.value; };
     const rd = $('#cf-rounds'); if (rd) rd.onchange = () => { D.rounds = +rd.value; };
     const dbl = $('#cf-double'); if (dbl) dbl.onchange = () => { D.double = dbl.checked; };
@@ -3885,7 +3893,7 @@ VIEWS.create = {
   update() { VIEWS.create.refresh && $('#cf') && VIEWS.create.refresh(); },
 };
 /* ---------- schedule PDF (drawn on canvas, so any language works) ---------- */
-function pdfFromJpegs(pages) {
+function pdfFromJpegs(pages, embed) {
   const enc = new TextEncoder(); const parts = []; let len = 0; const offs = [];
   const add = x => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
   const obj = (n, body) => { offs[n] = len; add(`${n} 0 obj\n`); body(); add('\nendobj\n'); };
@@ -3902,9 +3910,10 @@ function pdfFromJpegs(pages) {
   const total = 3 + n * 3; const xref = len;
   add(`xref\n0 ${total}\n0000000000 65535 f \n`); for (let i = 1; i < total; i++) add(String(offs[i]).padStart(10, '0') + ' 00000 n \n');
   add(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  if (embed) add(`\n%CLUB64:${btoa(unescape(encodeURIComponent(embed)))}\n`);
   return new Blob(parts, { type: 'application/pdf' });
 }
-function schedulePdf({ title, keys, double, nameOf, sub }) {
+function schedulePdf({ title, keys, double, nameOf, sub, rounds: given }) {
   const PW = 1240, PH = 1754, M = 90; const pages = []; let cv, c, y;
   const font = (wt, px) => `${wt} ${px}px system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Arial, sans-serif`;
   const fit = (t, max) => { t = String(t); if (c.measureText(t).width <= max) return t; while (t.length > 1 && c.measureText(t + '…').width > max) t = t.slice(0, -1); return t + '…'; };
@@ -3920,10 +3929,10 @@ function schedulePdf({ title, keys, double, nameOf, sub }) {
   const cols = 3, cw = (PW - 2 * M) / cols; c.font = font(500, 22);
   keys.forEach((k, i) => { const col = i % cols, row = Math.floor(i / cols); c.fillStyle = '#5b6876'; c.font = font(500, 22); c.fillText(`${i + 1}.`, M + col * cw, y + row * 36 + 12); c.fillStyle = '#17202b'; c.fillText(fit(nameOf(k), cw - 60), M + col * cw + 44, y + row * 36 + 12); });
   y += Math.ceil(keys.length / cols) * 36 + 30;
-  const rounds = rrSchedule(keys, double); const half = rounds.length / (double ? 2 : 1);
+  const rounds = given || rrSchedule(keys, double); if (given) double = false; const half = rounds.length / (double ? 2 : 1);
   const colW = { b: 0, w: 420, r: 180 }; const xR = M + colW.b + colW.w, xB = xR + colW.r;
   rounds.forEach((rd, i) => {
-    const games = rd.filter(([a, b]) => a && b), bye = rd.find(([a, b]) => !a || !b);
+    const games = rd.filter(([a, b]) => a && b), byes = rd.filter(([a, b]) => !a || !b).map(([a, b]) => a || b), bye = byes.length;
     need(70 + games.length * 52 + (bye ? 40 : 0) + (double && i === half ? 50 : 0));
     if (double && i === half) { c.fillStyle = '#b8862b'; c.font = font(800, 22); c.fillText('SECOND HALF · COLOURS REVERSED', M, y + 12); y += 46; }
     c.fillStyle = '#17202b'; c.fillRect(M, y, PW - 2 * M, 48); c.fillStyle = '#fff'; c.font = font(800, 24); c.fillText(`Round ${i + 1}`, M + 18, y + 25);
@@ -3938,12 +3947,12 @@ function schedulePdf({ title, keys, double, nameOf, sub }) {
       c.fillStyle = '#ffffff'; c.beginPath(); c.arc(xR - 12, y + 27, 6, 0, 7); c.fill(); c.strokeStyle = '#17202b'; c.lineWidth = 1.5; c.stroke(); c.fillStyle = '#17202b'; c.beginPath(); c.arc(xB + 12, y + 27, 6, 0, 7); c.fill();
       y += 52;
     });
-    if (bye) { c.fillStyle = '#5b6876'; c.font = font(500, 21); c.textAlign = 'left'; c.fillText(fit(`${nameOf(bye[0] || bye[1])} has a bye this round.`, PW - 2 * M), M + 12, y + 22); y += 40; }
+    if (bye) { c.fillStyle = '#5b6876'; c.font = font(500, 21); c.textAlign = 'left'; c.fillText(fit(`${byes.map(nameOf).join(', ')} ${byes.length === 1 ? 'has a bye' : 'sit out'} this round.`, PW - 2 * M), M + 12, y + 22); y += 40; }
     y += 26;
   });
   newPage();
   c.fillStyle = '#17202b'; c.font = font(800, 34); c.fillText('Score sheet', M, y + 18); y += 50;
-  c.fillStyle = '#5b6876'; c.font = font(500, 20); c.fillText(double ? 'Two games per pair: write the first-half result on the left and the second-half result on the right.' : 'Write 1, ½ or 0 in each box. Read across for each player.', M, y + 10); y += 44;
+  c.fillStyle = '#5b6876'; c.font = font(500, 20); c.fillText(given && given.length && pairCountMax(given) > 1 ? 'Some players meet more than once: write each result in the same box, separated by a slash.' : double ? 'Two games per pair: write the first-half result on the left and the second-half result on the right.' : 'Write 1, ½ or 0 in each box. Read across for each player.', M, y + 10); y += 44;
   const n = keys.length, totW = 110, nameW = Math.max(200, Math.min(320, PW - 2 * M - totW - n * 40)), cell = Math.max(30, Math.min(80, (PW - 2 * M - nameW - totW) / n)), rowH = Math.min(56, Math.max(34, cell));
   c.font = font(700, 18); c.fillStyle = '#17202b'; c.textAlign = 'center';
   for (let j = 0; j < n; j++) c.fillText(String(j + 1), M + nameW + j * cell + cell / 2, y + rowH / 2);
@@ -3956,7 +3965,7 @@ function schedulePdf({ title, keys, double, nameOf, sub }) {
     c.strokeRect(M + nameW + n * cell, y, totW, rowH); y += rowH;
   }
   flush();
-  return pdfFromJpegs(pages);
+  return pdfFromJpegs(pages, scheduleText(rounds, nameOf));
 }
 function downloadSchedulePdf(opts) {
   if (opts.keys.length < 2) { toast('Add at least two players first.'); return; }
@@ -3967,7 +3976,93 @@ function downloadSchedulePdf(opts) {
     S.lastPdf = blob;
   } catch (e) { toast("Couldn't make the PDF on this device."); }
 }
-function rrSub(keys, double, extra) { const r = rrSchedule(keys, double); return `${double ? 'Double' : 'Single'} round robin · ${keys.length} players · ${r.length} rounds · ${r.reduce((n, rd) => n + rd.filter(([a, b]) => a && b).length, 0)} games${extra ? ' · ' + extra : ''}`; }
+function rrSub(keys, double, extra, given) { const r = given || rrSchedule(keys, double); return `${given ? 'Custom schedule' : double ? 'Double round robin' : 'Single round robin'} · ${keys.length} players · ${r.length} rounds · ${r.reduce((n, rd) => n + rd.filter(([a, b]) => a && b).length, 0)} games${extra ? ' · ' + extra : ''}`; }
+
+/* ---------- typed schedule ("Round 1 / Islam - Ammar / ...") ---------- */
+const SCHED_EXAMPLE = 'Round 1\nIslam - Ammar\nAdam - Amir\n\nRound 2\nAmmar - Adam\nAmir - Islam';
+function pairCountMax(rounds) { const c = {}; let m = 0; for (const rd of rounds) for (const [a, b] of rd) if (a && b) { const k = [a, b].sort().join('|'); c[k] = (c[k] || 0) + 1; m = Math.max(m, c[k]); } return m; }
+function splitGame(line) {
+  let m = line.match(/^(.+?)\s+(?:vs\.?|v\.?|x|against|ضد|مع)\s+(.+)$/i); if (m) return [m[1], m[2]];
+  m = line.match(/^(.+?)\s+[-–—:]+\s+(.+)$/); if (m) return [m[1], m[2]];
+  const parts = line.split(/[–—]|-(?![^\s-]*-)|:/); if (parts.length === 2 && parts[0].trim() && parts[1].trim()) return parts;
+  m = line.split(/\t+|\s{2,}/); if (m.length === 2) return m;
+  return null;
+}
+function parseSchedule(text) {
+  const lines = String(text || '').split(/\r?\n/); const rounds = []; const errors = []; const canon = {}; const names = [];
+  const isHead = l => /^(?:round|rnd|rd|r|الجولة|جولة|الدور|دور|الأسبوع|week|wk)\s*[#.]?\s*\d*\s*[:.)\-]?\s*$/i.test(l) || /^#?\d+\s*[.):-]?\s*$/.test(l);
+  const hasHeads = lines.some(l => isHead(l.trim()));
+  let cur = null;
+  const name = raw => { const n = raw.replace(/^\s*(?:board|b|طاولة)?\s*\d+\s*[.):-]\s*/i, '').replace(/\s*\((?:w|b|white|black)\)\s*$/i, '').trim().slice(0, 40); if (!n) return null; const k = n.toLowerCase().replace(/\s+/g, ' '); if (!canon[k]) { canon[k] = n; names.push(n); } return canon[k]; };
+  lines.forEach((raw, i) => {
+    const l = raw.trim();
+    if (!l) { if (!hasHeads) cur = null; return; }
+    if (isHead(l)) { cur = []; rounds.push(cur); return; }
+    const g = splitGame(l.replace(/^\s*(?:board|b|طاولة)?\s*\d+\s*[.)]\s+/i, ''));
+    if (!g) { errors.push(`Line ${i + 1}: couldn't find two players in "${l.slice(0, 40)}". Write it as "White - Black".`); return; }
+    const a = name(g[0]), b = name(g[1]);
+    if (!a || !b) { errors.push(`Line ${i + 1}: a player name is missing.`); return; }
+    if (a === b) { errors.push(`Line ${i + 1}: ${a} can't play against themselves.`); return; }
+    if (!cur) { cur = []; rounds.push(cur); }
+    cur.push([a, b]);
+  });
+  const rs = rounds.filter(r => r.length);
+  const warnings = [];
+  rs.forEach((rd, i) => { const seen = {}; for (const [a, b] of rd) for (const k of [a, b]) { if (seen[k]) warnings.push(`Round ${i + 1}: ${k} is in two games.`); seen[k] = 1; } });
+  const n = names.length; if (n >= 2) { const met = new Set(); rs.forEach(rd => rd.forEach(([a, b]) => met.add([a, b].sort().join('|')))); const missing = n * (n - 1) / 2 - met.size; if (missing > 0) warnings.push(`${missing} pair${missing === 1 ? '' : 's'} never meet. That's fine if you planned it, but it isn't a full round robin.`); }
+  const rep = {}; rs.forEach(rd => rd.forEach(([a, b]) => { const k = [a, b].sort().join(' and '); rep[k] = (rep[k] || 0) + 1; })); for (const [k, c] of Object.entries(rep)) if (c > 2) warnings.push(`${k} meet ${c} times.`);
+  // players missing from a round sit out (bye)
+  const withByes = rs.map(rd => { const inR = new Set(rd.flat()); return [...rd, ...names.filter(x => !inR.has(x)).map(x => [x, null])]; });
+  return { rounds: withByes, names, errors, warnings };
+}
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+function loadPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  return new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = PDFJS + 'pdf.min.js'; sc.onload = () => { try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; ok(window.pdfjsLib); } catch (e) { no(e); } }; sc.onerror = () => no(new Error('load')); document.head.appendChild(sc); });
+}
+async function pdfLines(buf) {
+  const lib = await loadPdfJs(); const doc = await lib.getDocument({ data: buf }).promise; const out = [];
+  for (let pn = 1; pn <= Math.min(doc.numPages, 40); pn++) {
+    const tc = await (await doc.getPage(pn)).getTextContent(); const rows = [];
+    for (const it of tc.items) { if (!it.str || !it.str.trim()) continue; const y = it.transform[5], x = it.transform[4]; let r = rows.find(r => Math.abs(r.y - y) < 3); if (!r) rows.push(r = { y, items: [] }); r.items.push({ x, w: it.width || 0, s: it.str }); }
+    rows.sort((a, b) => b.y - a.y);
+    for (const r of rows) { r.items.sort((a, b) => a.x - b.x); let line = '', end = null; for (const it of r.items) { if (end !== null) line += it.x - end > 6 ? '\t' : (/\s$/.test(line) || /^\s/.test(it.s) ? '' : ' '); line += it.s; end = it.x + it.w; } out.push(line); }
+    out.push('');
+  }
+  return out;
+}
+function linesToSchedule(lines) {
+  const out = []; const junk = /^(?:\d+[.)]?|board\s*\d*|b\d+|table\s*\d*|[01½]\s*[-–—:]\s*[01½]|1\/2\s*-\s*1\/2|[-–—:|]+|vs\.?|v\.?|x|○|●|◯|⚪|⚫|white|black|result|results?|score|w|b|\(?[wb]\)?|[()\[\]]|ضد|أبيض|ابيض|أسود|اسود|النتيجة)$/i;
+  for (const raw of lines) {
+    const l = raw.replace(/[○●◯]/g, '\t').trim(); if (!l) { out.push(''); continue; }
+    const head = l.match(/^(?:round|rnd|rd|r|الجولة|جولة|الدور|week)\s*[#.]?\s*(\d+)\b/i); if (head && l.replace(head[0], '').replace(/[\t:.\-–]/g, '').trim().length < 3) { out.push(`Round ${head[1]}`); continue; }
+    if (/\b(has a bye|sit out|bye)\b|استراحة/i.test(l)) continue;
+    const cells = l.split(/\t+/).map(x => x.trim()).filter(x => x && !junk.test(x));
+    if (cells.length === 2) { out.push(`${cells[0]} - ${cells[1]}`); continue; }
+    if (cells.length === 1 && splitGame(cells[0].replace(/^\s*\d+[.)]\s*/, ''))) { out.push(cells[0]); continue; }
+  }
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+async function importScheduleFile(file) {
+  if (!file) return null;
+  if (file.size > 25 * 1024 * 1024) { toast('That file is too big.'); return null; }
+  const buf = await file.arrayBuffer();
+  if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') return linesToSchedule(new TextDecoder().decode(buf).split(/\r?\n/)) || new TextDecoder().decode(buf);
+  const tail = new TextDecoder('latin1').decode(new Uint8Array(buf).slice(-200000)); const m = tail.match(/%CLUB64:([A-Za-z0-9+/=]+)/);
+  if (m) { try { return decodeURIComponent(escape(atob(m[1]))); } catch (e) {} }
+  let lines; try { lines = await pdfLines(buf); } catch (e) { toast(navigator.onLine === false ? 'Reading a PDF needs internet the first time.' : "Couldn't read that PDF."); return null; }
+  const txt = linesToSchedule(lines);
+  if (!txt) { toast(lines.join('').trim() ? "Couldn't find any games in that PDF. Type the schedule instead." : 'That PDF has no readable text (it may be a scan or photo). Type the schedule instead.'); return null; }
+  return txt;
+}
+function pickScheduleFile(onText) {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.pdf,application/pdf,.txt,text/plain,.csv';
+  inp.onchange = async () => { const f = inp.files && inp.files[0]; if (!f) return; toast('Reading ' + f.name + '…'); const t = await importScheduleFile(f); if (t) { onText(t); const ps = parseSchedule(t); toast(`Imported ${ps.rounds.length} round${ps.rounds.length === 1 ? '' : 's'} and ${ps.names.length} players. Check the preview.`); } };
+  inp.click();
+}
+function scheduleText(rounds, nameOf) { return rounds.map((rd, i) => `Round ${i + 1}\n` + rd.filter(([a, b]) => a && b).map(([a, b]) => `${nameOf(a)} - ${nameOf(b)}`).join('\n')).join('\n\n'); }
+function schedNotes(ps) { return `${ps.errors.map(e => `<div class="banner bad small">${esc(e)}</div>`).join('')}${ps.warnings.map(e => `<div class="banner warn small">${esc(e)}</div>`).join('')}`; }
+function modeSeg(cur, act) { return `<div class="seg two" role="group" aria-label="How to make the pairings"><button type="button" data-act="${act}" data-m="auto" aria-pressed="${cur !== 'custom'}"><b>Generate for me</b><span>Shuffle until you like it</span></button><button type="button" data-act="${act}" data-m="custom" aria-pressed="${cur === 'custom'}"><b>Type my own schedule</b><span>Matches in the exact order you want</span></button></div>`; }
 
 /* ---------- round robin planner (no account needed) ---------- */
 const PLAN_KEY = 'club64-planner';
@@ -3982,8 +4077,16 @@ VIEWS.planner = {
       <p class="muted" style="margin:0">Type the players, and the round robin schedule is made for you. Shuffle it, make it double, and download it as a PDF to print or share. Nothing is created in Club 64.</p>
       <section class="card stack">
         <div class="field"><label class="label" for="pl-title">Tournament name</label><input id="pl-title" type="text" maxlength="60" placeholder="e.g. Friday Night Blitz" value="${esc(P.title)}"></div>
-        <div class="field"><label class="label" for="pl-names">Players (one per line)</label><textarea id="pl-names" rows="8" class="copyta" style="font-family:var(--f-body);font-size:1rem" placeholder="Islam&#10;Ammar&#10;Adam&#10;Amir">${esc(P.text)}</textarea></div>
+        <div class="field" id="pl-namesf" ${P.mode === 'custom' ? 'hidden' : ''}><label class="label" for="pl-names">Players (one per line)</label><textarea id="pl-names" rows="8" class="copyta" style="font-family:var(--f-body);font-size:1rem" placeholder="Islam&#10;Ammar&#10;Adam&#10;Amir">${esc(P.text)}</textarea></div>
         <div class="row"><span class="pill" id="pl-count"></span><button type="button" class="btn sm" data-act="pl-clear">Clear</button></div>
+      </section>
+      <section class="card stack"><h2>How to make the pairings</h2>${modeSeg(P.mode, 'pl-mode')}
+        <div id="pl-custom" class="stack" ${P.mode === 'custom' ? '' : 'hidden'}>
+          <div class="field"><label class="label" for="pl-sched">Your schedule</label><textarea id="pl-sched" rows="12" class="copyta" style="font-family:var(--f-mono);font-size:.95rem" placeholder="${esc(SCHED_EXAMPLE)}">${esc(P.sched || '')}</textarea></div>
+          <div class="row"><button type="button" class="btn sm" data-act="pl-import">📄 Import PDF</button><span class="small muted">or a .txt file. You can edit it after importing.</span></div>
+          <p class="small muted" style="margin:0">Write <b>Round 1</b>, then one game per line as <b>White - Black</b> (you can also use "vs"). Start each new round with its own "Round" line. Players who aren't listed in a round sit out that round.</p>
+          <div id="pl-notes" class="stack" style="gap:6px"></div>
+        </div>
       </section>
       <section class="card stack" id="pl-prev"></section>
     </div>`;
@@ -3992,14 +4095,22 @@ VIEWS.planner = {
     const P = planLoad();
     $('#pl-title').addEventListener('input', e => { P.title = e.target.value; planSave(); });
     $('#pl-names').addEventListener('input', e => { P.text = e.target.value; planSave(); VIEWS.planner.refresh(); });
+    $('#pl-sched').addEventListener('input', e => { P.sched = e.target.value; planSave(); VIEWS.planner.refresh(); });
     VIEWS.planner.refresh();
   },
   refresh() {
     const P = planLoad(); const box = $('#pl-prev'); if (!box) return;
+    if (P.mode === 'custom') {
+      const ps = parseSchedule(P.sched); $('#pl-notes').innerHTML = schedNotes(ps);
+      $('#pl-count').textContent = `${ps.names.length} player${ps.names.length === 1 ? '' : 's'} in your schedule`;
+      box.innerHTML = ps.rounds.length ? rrPreviewHTML(ps.names, false, k => k, { rounds: ps.rounds, pdfAct: 'pl-pdf' }) : '<h2>Preview</h2><div class="empty small">Type your schedule above and the preview appears here.</div>';
+      return;
+    }
     P.names = planParse(P.text); P.order = keepOrder(P.order, P.names);
     $('#pl-count').textContent = `${P.names.length} player${P.names.length === 1 ? '' : 's'}`;
-    box.innerHTML = rrPreviewHTML(P.order, !!P.double, k => k, { canEdit: true, shuffleAct: 'pl-shuffle', doubleAct: 'pl-double', pdfAct: 'pl-pdf' });
+    box.innerHTML = rrPreviewHTML(P.order, !!P.double, k => k, { canEdit: true, shuffleAct: 'pl-shuffle', doubleAct: 'pl-double', pdfAct: 'pl-pdf', editAct: 'pl-edit' });
   },
+  sync() { const P = planLoad(); const c = P.mode === 'custom'; $('#pl-custom').hidden = !c; $('#pl-namesf').hidden = c; document.querySelectorAll('[data-act="pl-mode"]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.m === 'custom') === c))); VIEWS.planner.refresh(); },
   update() { },
 };
 VIEWS.pubtour = {
@@ -4012,24 +4123,34 @@ VIEWS.pubtour = {
     const status = T.status === 'scheduled' ? `Starts ${new Date(T.startAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}` : T.status === 'running' ? 'In progress' : T.status === 'finished' ? 'Finished' : 'Cancelled';
     const podium = T.status === 'finished' && st.length ? `<section class="card"><h2>Final standings</h2><div class="podium">${[1, 0, 2].map(i => st[i] ? `<div class="${i === 0 ? 'p1' : ''}"><span class="label">${['1st', '2nd', '3rd'][i]}</span><b>${esc(pname(st[i].key, T))}</b><span class="mono small">${st[i].score}</span></div>` : '<div></div>').join('')}</div></section>` : '';
     const lb = T.status === 'running' || T.status === 'finished' ? `<section class="card stack"><div class="spread"><h2>${T.status === 'running' ? 'Live leaderboard' : 'Standings'}</h2>${T.status === 'running' ? '<span class="pill live">Live</span>' : ''}</div>${standingsTable(T, st, gs)}<p class="small muted" style="margin:0">Each round shows the points earned (1 win, ½ draw, 0 loss) and the opponent. F means a forfeit.</p></section>` : '';
-    const rounds = T.status === 'running' || T.status === 'finished' ? extRoundsHTML(T, gs) : T.format === 'rr' ? `<section class="card stack">${rrPreviewHTML(rrOrder(T), !!T.double, k => pname(k, T), { pdfAct: 't-rr-pdf' })}</section>` : '';
+    const rounds = T.status === 'running' || T.status === 'finished' ? extRoundsHTML(T, gs) : T.format === 'rr' ? `<section class="card stack">${rrPreviewHTML(rrOrder(T), !!T.double, k => pname(k, T), { pdfAct: 't-rr-pdf', rounds: T.custom ? customPairs(T) : undefined })}</section>` : '';
     return `<div class="stack" style="max-width:900px;margin:0 auto">${top}
       <div><span class="label">${esc(T.double ? 'Double round robin' : 'Round robin')} · ${activeKeys(T).length} players</span><h1>${esc(T.name)}</h1><p class="muted" style="margin:0">${esc(status)}</p></div>
       ${podium}${lb}${rounds}</div>`;
   },
   mount() { syncContext(); },
 };
+function customNameMap(D) { const m = {}; for (const p of D.players) { const n = p.off ? p.name : pname(p.key); m[n.toLowerCase().replace(/\s+/g, ' ')] = p.key; } return m; }
+function syncCustomPlayers(D) {
+  const ps = parseSchedule(D.sched); const have = customNameMap(D); const want = new Set(ps.names.map(n => n.toLowerCase().replace(/\s+/g, ' ')));
+  for (const n of ps.names) { const k = n.toLowerCase().replace(/\s+/g, ' '); if (have[k]) continue; const hit = !D.external && Object.values(S.profiles || {}).find(p => p.lower === k); D.players.push(hit ? { key: hit.id } : { key: 'off-' + rid(6), name: n, off: true }); }
+  D.players = D.players.filter(p => want.has((p.off ? p.name : pname(p.key)).toLowerCase().replace(/\s+/g, ' ')));
+  const chips = $('#cf-chips'); if (chips) VIEWS.create.refresh && 0;
+}
+function customRoundsKeys(D) { const ps = parseSchedule(D.sched); const m = customNameMap(D); return ps.rounds.map(rd => rd.map(([a, b]) => ({ w: a ? m[a.toLowerCase().replace(/\s+/g, ' ')] || null : null, b: b ? m[b.toLowerCase().replace(/\s+/g, ' ')] || null : null }))); }
 function draftKeys(D) { return [...(D.playing && S.uid ? [S.uid] : []), ...D.players.map(p => p.key)]; }
 function addDraftPlayer(p) { const D = S.draft; if (!D.players.some(x => x.key === p.key)) D.players.push(p); D.q = ''; const q = $('#cf-q'); if (q) { q.value = ''; q.focus(); } VIEWS.create.refresh(); }
 async function createTournament() {
   const D = S.draft; const err = m => { $('#cf-err').textContent = m; };
   if (!D.name.trim()) return err('Give the tournament a name.');
   const startAt = draftStart(D); if (isNaN(startAt)) return err('Pick a valid date and time.');
+  const custom = D.format === 'rr' && D.mode === 'custom';
+  if (custom) { const ps = parseSchedule(D.sched); if (!ps.rounds.length) return err('Type your schedule first.'); if (ps.errors.length) return err('Fix the highlighted lines in your schedule.'); syncCustomPlayers(D); if (D.playing) D.playing = false; }
   const id = 't' + rid(9); const t = now();
   const players = {};
   if (D.playing) players[S.uid] = { joinedAt: t };
   for (const p of D.players) players[p.key] = p.off ? { name: p.name, off: true, joinedAt: t } : { joinedAt: t };
-  const T = { name: D.name.trim().slice(0, 60), format: D.format, base: D.tc[0], inc: D.tc[1], cat: tcCat(D.tc[0], D.tc[1]), startAt: Math.max(startAt, t), tz: D.tz, host: S.uid, createdAt: t, duration: D.duration, rounds: D.rounds, double: D.double, ...(D.format === 'rr' && D.external ? { external: true, public: true } : {}), ...(D.format === 'rr' && D.order ? { order: keepOrder(D.order, draftKeys(D)) } : {}), openJoin: D.format === 'rr' && D.external ? false : !D.friendsOnly, joinRule: D.format === 'rr' && D.external ? 'host' : D.friendsOnly && S.mode === 'online' ? 'friends' : 'link', status: 'scheduled', round: 0, players, byes: {} };
+  const T = { name: D.name.trim().slice(0, 60), format: D.format, base: D.tc[0], inc: D.tc[1], cat: tcCat(D.tc[0], D.tc[1]), startAt: Math.max(startAt, t), tz: D.tz, host: S.uid, createdAt: t, duration: D.duration, rounds: D.rounds, double: D.double, ...(D.format === 'rr' && D.external ? { external: true, public: true } : {}), ...(custom ? { custom: customRoundsKeys(D), double: false } : {}), ...(D.format === 'rr' && D.order ? { order: keepOrder(D.order, draftKeys(D)) } : {}), openJoin: D.format === 'rr' && D.external ? false : !D.friendsOnly, joinRule: D.format === 'rr' && D.external ? 'host' : D.friendsOnly && S.mode === 'online' ? 'friends' : 'link', status: 'scheduled', round: 0, players, byes: {} };
   try {
     await w(S.db.doc('tournaments/' + id).set(T));
     for (const p of D.players) if (!p.off) S.db.collection('invites').add({ kind: 'tournament', from: S.uid, to: p.key, tid: id, status: 'pending', createdAt: t }).catch(() => {});
@@ -4179,7 +4300,7 @@ VIEWS.tour = {
       ${T.status === 'scheduled' && !joined && !friendGate ? `<div class="banner info">When the countdown ends the tournament starts by itself and pairs the players who joined. Keep this page open to be taken to your board.</div>` : ''}
       ${T.status === 'scheduled' && joined ? `<div class="banner info">You're registered. Keep this page open: when the countdown ends you'll be taken straight to your first game.</div>` : ''}
       ${podium}
-      <div class="grid2"><div class="stack">${pairings}${playersBlock}${T.status === 'scheduled' && T.format === 'rr' ? `<section class="card stack">${rrPreviewHTML(rrOrder(T), !!T.double, k => pname(k, T), { canEdit: isHost, shuffleAct: 't-rr-shuffle', doubleAct: 't-rr-double', pdfAct: 't-rr-pdf', note: isHost ? 'Shuffle as many times as you like before it starts.' : 'The host can still shuffle these before the start.' })}</section>` : ''}</div>
+      <div class="grid2"><div class="stack">${pairings}${playersBlock}${T.status === 'scheduled' && T.format === 'rr' ? `<section class="card stack">${T.custom ? rrPreviewHTML(rrOrder(T), false, k => pname(k, T), { rounds: customPairs(T), pdfAct: 't-rr-pdf', note: 'Custom schedule.' }) : rrPreviewHTML(rrOrder(T), !!T.double, k => pname(k, T), { canEdit: isHost, shuffleAct: 't-rr-shuffle', doubleAct: 't-rr-double', pdfAct: 't-rr-pdf', note: isHost ? 'Shuffle as many times as you like before it starts.' : 'The host can still shuffle these before the start.' })}</section>` : ''}</div>
       <div class="stack">${T.status !== 'finished' && T.status !== 'cancelled' && (isHost || joined) ? sharePanel(T) : ''}
         ${isHost && (T.status === 'scheduled' || T.status === 'running') ? `<section class="card stack"><h2>Host controls</h2><div class="row">${T.status === 'scheduled' ? `<button class="btn dark" data-act="t-startnow">Start now</button>` : ''}${T.status === 'running' && T.format === 'arena' ? `<button class="btn" data-act="t-endnow">End arena now</button>` : ''}<button class="btn danger" data-act="t-cancel">Cancel tournament</button></div><p class="small muted">${T.status === 'scheduled' ? 'Start now skips the countdown.' : (T.external ? 'Enter each result in the Round list. Use Forfeit for a no-show, and Change to fix a mistake.' : 'Games added by name need a result: use the result buttons next to each pairing.')}</p></section>` : ''}
       </div></div></div>`;
@@ -5160,7 +5281,7 @@ VIEWS.settings = {
     const u = $('#un-form'); if (u) u.addEventListener('submit', async e => { e.preventDefault(); const btn = u.querySelector('button'); btn.disabled = true; const msg = await changeUsername($('#un-new').value); if (!msg) S.unDraft = null; btn.disabled = false; const er = $('#un-err'); if (er) er.textContent = msg || ''; });
   },
 };
-const APP_VERSION = 29;
+const APP_VERSION = 31;
 const ANN_DEFAULT = '🎉 New in Club 64: 📴 Offline Mode and ⏱️ Clock64! Play bots with no internet and use a real chess clock over the board. Open the app to try them.';
 const ANN_TITLE = '♟️ Club 64 Just Got Updated';
 const WHATS_NEW = { v: 19, title: '🎉 Club 64 just got updated!', items: ['⚙️ New Settings page: tap the gear at the top.', '🖼️ Add a profile picture.', '✏️ Change your username.', '♟️ Turn premoves and move sounds on or off.'] };
@@ -5256,11 +5377,17 @@ const ACTIONS = {
   'pl-shuffle': () => { const P = planLoad(); P.order = shuffled(keepOrder(P.order, planParse(P.text))); planSave(); VIEWS.planner.refresh(); },
   'pl-double': el => { const P = planLoad(); P.double = el.checked; planSave(); VIEWS.planner.refresh(); },
   'pl-clear': () => { const P = planLoad(); P.text = ''; P.names = []; P.order = []; planSave(); const t = $('#pl-names'); if (t) { t.value = ''; t.focus(); } VIEWS.planner.refresh(); },
-  'pl-pdf': () => { const P = planLoad(); const keys = keepOrder(P.order, planParse(P.text)); downloadSchedulePdf({ title: (P.title || '').trim() || 'Round robin', keys, double: !!P.double, nameOf: k => k, sub: rrSub(keys, !!P.double) }); },
-  'cf-pdf': () => { const D = S.draft; const keys = keepOrder(D.order, draftKeys(D)); const nm = k => { if (k === S.uid) return S.me.username; const p = D.players.find(x => x.key === k); return p && p.off ? p.name : pname(k); }; downloadSchedulePdf({ title: (D.name || '').trim() || 'Round robin', keys, double: !!D.double, nameOf: nm, sub: rrSub(keys, !!D.double, fmtTC(D.tc[0], D.tc[1])) }); },
-  't-rr-pdf': () => { const T = S.tour; if (!T) return; const keys = rrOrder(T); downloadSchedulePdf({ title: T.name, keys, double: !!T.double, nameOf: k => pname(k, T), sub: rrSub(keys, !!T.double, fmtTC(T.base, T.inc)) }); },
+  'pl-import': () => pickScheduleFile(t => { const P = planLoad(); P.sched = t; P.mode = 'custom'; planSave(); const x = $('#pl-sched'); if (x) x.value = t; VIEWS.planner.sync(); }),
+  'cf-import': () => pickScheduleFile(t => { const D = S.draft; if (!D) return; D.sched = t; D.mode = 'custom'; D.playing = false; const x = $('#cf-sched'); if (x) x.value = t; syncCustomPlayers(D); VIEWS.create.refresh(); }),
+  'pl-mode': el => { const P = planLoad(); P.mode = el.dataset.m; planSave(); VIEWS.planner.sync(); },
+  'pl-edit': () => { const P = planLoad(); const keys = keepOrder(P.order, planParse(P.text)); P.sched = scheduleText(rrSchedule(keys, !!P.double), k => k); P.mode = 'custom'; planSave(); const t = $('#pl-sched'); if (t) t.value = P.sched; VIEWS.planner.sync(); },
+  'pl-pdf': () => { const P = planLoad(); if (P.mode === 'custom') { const ps = parseSchedule(P.sched); if (ps.errors.length) { toast('Fix the highlighted lines first.'); return; } downloadSchedulePdf({ title: (P.title || '').trim() || 'Round robin', keys: ps.names, nameOf: k => k, rounds: ps.rounds, sub: rrSub(ps.names, false, '', ps.rounds) }); return; } const keys = keepOrder(P.order, planParse(P.text)); downloadSchedulePdf({ title: (P.title || '').trim() || 'Round robin', keys, double: !!P.double, nameOf: k => k, sub: rrSub(keys, !!P.double) }); },
+  'cf-pdf': () => { const D = S.draft; if (D.mode === 'custom') { const ps = parseSchedule(D.sched); if (ps.errors.length) { toast('Fix the highlighted lines first.'); return; } downloadSchedulePdf({ title: (D.name || '').trim() || 'Round robin', keys: ps.names, nameOf: x => x, rounds: ps.rounds, sub: rrSub(ps.names, false, D.external ? 'played on chess.com' : fmtTC(D.tc[0], D.tc[1]), ps.rounds) }); return; } const keys = keepOrder(D.order, draftKeys(D)); const nm = k => { if (k === S.uid) return S.me.username; const p = D.players.find(x => x.key === k); return p && p.off ? p.name : pname(k); }; downloadSchedulePdf({ title: (D.name || '').trim() || 'Round robin', keys, double: !!D.double, nameOf: nm, sub: rrSub(keys, !!D.double, fmtTC(D.tc[0], D.tc[1])) }); },
+  't-rr-pdf': () => { const T = S.tour; if (!T) return; const keys = rrOrder(T); const given = T.custom ? customPairs(T) : (T.schedule ? T.schedule.map(rd => rd.map(x => Array.isArray(x) ? x : [x.w ?? null, x.b ?? null])) : undefined); downloadSchedulePdf({ title: T.name, keys, double: !!T.double, nameOf: k => pname(k, T), rounds: given, sub: rrSub(keys, !!T.double, T.external ? 'played on chess.com' : fmtTC(T.base, T.inc), given) }); },
   'cf-ext': el => { S.draft.external = el.checked; if (el.checked) S.draft.playing = false; const pl = $('#cf-playing'); if (pl) pl.checked = S.draft.playing; VIEWS.create.refresh(); },
   'pub-login': () => { S.pubLogin = true; render(); },
+  'cf-mode': el => { const D = S.draft; D.mode = el.dataset.m; if (D.mode === 'custom') { D.playing = false; const pl = $('#cf-playing'); if (pl) pl.checked = false; if (D.sched) syncCustomPlayers(D); } VIEWS.create.refresh(); },
+  'cf-edit': () => { const D = S.draft; const keys = keepOrder(D.order, draftKeys(D)); const nm = k => { if (k === S.uid) return S.me.username; const p = D.players.find(x => x.key === k); return p && p.off ? p.name : pname(k); }; D.sched = scheduleText(rrSchedule(keys, !!D.double), nm); D.mode = 'custom'; D.playing = false; const t = $('#cf-sched'); if (t) t.value = D.sched; syncCustomPlayers(D); VIEWS.create.refresh(); },
   'cf-shuffle': () => { const D = S.draft; D.order = shuffled(keepOrder(D.order, draftKeys(D))); VIEWS.create.refresh(); },
   'cf-double': el => { S.draft.double = el.checked; VIEWS.create.refresh(); },
   't-rr-shuffle': () => { const T = S.tour; if (!T || T.status !== 'scheduled') return; const order = shuffled(rrOrder(T)); T.order = order; render(); w(S.db.doc('tournaments/' + T.id).update({ order })).catch(() => toast("Couldn't save the new order.")); },
